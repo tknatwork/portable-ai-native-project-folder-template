@@ -28,8 +28,8 @@ Do you use GitHub? [Make your own private copy](https://github.com/new?template_
 
 ## What you need
 
-- A Mac, Windows or Linux computer, and an AI app that can open a folder on it. In a browser chat it works only by hand.
-- For notes that save themselves: Node, a free program from nodejs.org, version 18 or newer.
+- A Mac or Linux computer, and an AI app that can open a folder on it. Windows has not been tried with this version yet. In a browser chat it works only by hand.
+- For notes that save themselves: Node, a free program from nodejs.org. Take the version marked LTS (18 or newer works). Your AI tells you if it is missing.
 - No coding, and no account or payment for the template. Your AI app may need its own account or plan.
 
 ## Good to know before you start
@@ -46,7 +46,6 @@ Do you use GitHub? [Make your own private copy](https://github.com/new?template_
 
 - my-project/ is everything that is yours: your work, your files and the history of your sessions. Open my-project/README.md to see your project so far.
 - AGENTS.md holds the rules that an AI app reads first. It must stay here under this name. Leave it as it is.
-- README.md is this page.
 - COPIED-FROM.md or PASSED-ON.md appear only when the folder was passed on. They say which copy this is, and where the work went.
 
 The rest is the template, and it is hidden so that you see only what is yours:
@@ -81,25 +80,25 @@ Where is what?
 - When there are many notes, the older ones move to my-project/history/older/. What was decided stays on one page per piece of work.
 - A file that you save loose in the folder moves to my-project/files/inbox/, and the AI asks you what it is.
 - When a file has several versions, the list in my-project/files/INDEX.md says which one is the latest. Older versions move to my-project/files/older-versions/.
-- Pages stay short, because AI apps read short pages fast and well, and some cut long ones off. A page that the folder builds keeps its newest part and names the page with the rest. If a page that you or your AI write gets too long, your AI tells you and offers to shorten it.
+- Pages stay short, because some AI apps cut long ones off. A page that the folder builds keeps its newest part and names the page with the rest. A page that you or your AI write gets too long? Your AI tells you and offers to shorten it.
 - Nothing is ever deleted. You are told in one line what was moved.
 
 ## Which app
 
-- Claude Code (the Code tab of the desktop app, or a terminal), Codex in a terminal, Gemini CLI: notes and tidying run by themselves. They need Node, a free program from nodejs.org, version 18 or newer. Install it, then quit and reopen your AI app. The app first asks if you trust the folder. In Codex, also approve the hooks (type /hooks).
+- Claude Code (the Code tab of the desktop app, or a terminal), Codex in a terminal, Gemini CLI: notes and tidying run by themselves. They need Node (see "What you need"). Install it, then quit and reopen your AI app. The app first asks if you trust the folder. In Codex, also approve the hooks (type /hooks).
 - ChatGPT desktop app, Antigravity, Cursor, Copilot, OpenCode, Hermes and other apps that can open a folder: open this folder as the project or workspace. The AI reads AGENTS.md and saves the notes itself. In ChatGPT: File, New Project, add this folder. In Antigravity: New Conversation, "No Project", "New Project", "Add Folder". Only attaching the folder to a chat is not enough. The app may ask if you trust the folder, or before the AI runs the script. Read the question, and decide for yourself.
 - A local model, for example with Ollama: it runs inside one of the apps above. Small models follow the rules less well, so look at my-project/history/sessions/ after your first message.
 - A chat in the browser: attach AGENTS.md and the three pages at the top of my-project/. Ask for "Project notes" at the end of each answer, and save them as a text file in my-project/files/inbox/.
-- Linux: everything works as on a Mac. Capital and small letters count in names there, so leave the names as they are. In a terminal, unpack a zip into a folder of its own: unzip NAME.zip -d NAME
-- A cloud session or a container, for example a Git repository opened in Claude Code on the web: the repository itself is your project, and each new session asks who is typing. A zip is made next to the folder, where it may not be kept, and the last notes are written after the AI's reply. The folder says so when it matters.
+- Linux: everything works as on a Mac. Capital and small letters count in names, so leave them as they are. In a terminal, unpack a zip into a folder of its own: unzip NAME.zip -d NAME
+- A cloud session or a container, for example a Git repository opened in Claude Code on the web: the repository itself is your project, and each new session asks who is typing. Each session works on its own branch. So after your yes, the AI first looks whether the project was already started on another branch, and "wind up" names the branch that holds your work. The notes are written after the AI's reply, and in Claude Code on the web the AI then commits and pushes them. The script runs by itself only in a session with exactly one repository. A zip is made next to the folder, where it may not be kept.
 
 ## If something looks wrong
 
 - No terms appear after "hello": say "Read AGENTS.md first". Also check that you opened the folder that directly contains this page, not the folder around it.
 - "Executable not found: node" or "command not found": Node is missing. Install it and reopen the app. Until then the AI keeps the notes itself.
-- "This project folder needs Node 18 or newer": your Node is too old. Install the current one from nodejs.org and reopen the app. Nothing is lost.
+- "This project folder needs Node 18 or newer": your Node is too old. Install the LTS version and reopen the app. Nothing is lost.
 - You want proof that notes are kept: after your first message, a new file with today's date is in my-project/history/sessions/.
-- "Hook reported a problem" with a list of changed files: the script is reminding the AI to write its notes. You do not need to do anything.
+- "Hook reported a problem": the script is reminding the AI to write its notes, or in a cloud session to commit them. You do not need to do anything.
 - Your old text is still in the box after the terms appear: clear it before you type "I agree".
 - The hidden folders are gone, for example after a copy: your project is still complete. Take a fresh template, and copy its AGENTS.md and its hidden folders into this folder.
 
@@ -111,19 +110,20 @@ Where is what?
 - Did the person before you type "wind up"? That means "I stop for now". You are asked nothing: you hear in one line where they stopped, and you get your own numbered copy to work in. The folder you got stays as it was.
 - Is it your own project, on another computer? Agree with the same name as before. Then you are known, and you go on in the same folder.
 - Did the person before you leave their chat open, with neither "wind up" nor "hand over to NAME"? That is normal when work goes back and forth. Your AI tells you first what they worked on last and what their notes say comes next. Best ask them. Then you choose: type "go on, ask later", "close as done" or "close as not finished". Each gives you your own numbered copy to work in, and the folder you got stays as it was.
-- Is the folder a Git repository? Then no second folder is made when it is passed on. The folder goes on as it is, Git keeps its earlier states, and COPIED-FROM.md still counts the hands as copy 1, copy 2 and so on. You commit and push, and the next person opens the repository.
-- Several folders of one project? The copy with the highest number is the current one. The older folders are history, and you can zip them and put them away. Each says in PASSED-ON.md where the work went. A folder that was copied by hand, without "hand over to NAME", cannot know that it was passed on.
+- Is the folder a Git repository? Then no second folder is made when it is passed on. The folder goes on as it is, Git keeps its earlier states, and COPIED-FROM.md still counts the hands as copy 1, copy 2 and so on. You commit and push, and the next person opens the repository. Keep it private: your notes and files are in it.
+- Several folders of one project? The copy with the highest number is the current one. The older folders are history: zip them and put them away if you like. Each says in PASSED-ON.md where the work went. A folder that was copied by hand, without "hand over to NAME", cannot know that it was passed on.
 
 ## Coming from version 2.3?
 
-Your old project keeps working as it is. To move it to this layout, open a blank copy of this template in your AI app and type: upgrade PATH OF THE OLD FOLDER. Or run in a terminal there: node .template/helper.cjs upgrade "PATH OF THE OLD FOLDER". It builds a new folder next to the old one and changes nothing in the old one. Rule files of the old version that you changed yourself are kept in it, and you are told where.
+Your old project keeps working as it is. To move it to this layout, open a blank copy of this template in your AI app and type: upgrade PATH OF THE OLD FOLDER. It builds a new folder next to the old one and changes nothing in the old one. Rule files of the old version that you changed yourself are kept in it, and you are told where.
 
 ## Questions, problems and ideas
 
-- The full guide answers the common questions and is kept up to date. Its link is at the top.
-- Feedback form, no account needed: https://tally.so/r/peVNzE
+- Full guide and feedback form, no account needed: the links at the top.
 - [Report a problem](https://github.com/tknatwork/portable-ai-native-project-folder-template/wiki/Report-a-problem), with a GitHub account. That page is public, so leave out private details.
 
 ## Licence and credit
 
-Portable AI-native Project Folder Template by Tushar Kant Naik, https://tusharkantnaik.com. Text: CC BY 4.0. Script: MIT. You may use, change and share it, also for paid work, with the credit line. What you make with it is yours. The full text: .template/LICENSE.md
+By Tushar Kant Naik, https://tusharkantnaik.com. Text: CC BY 4.0. Script: MIT. You may use, change and share it, also for paid work, with the credit line in .template/LICENSE.md. What you make with it is yours.
+
+Built on the work of others: the [Interpretable Context Methodology](https://github.com/RinDig/Interpretable-Context-Methodology) by Jake Van Clief and David McDermott (folder structure, MIT), the [Git Context Controller](https://github.com/ImprintLab/git-context-controller) by Junde Wu and co-authors (notes in layers and their archive, MIT), and the paper [Nested Learning](https://arxiv.org/abs/2512.24695) by Behrouz, Razaviyayn, Zhong and Mirrokni (the idea of short, medium and long memory). They did not take part in this template and do not endorse it. Details: .template/LICENSE.md and the [credits page](https://github.com/tknatwork/portable-ai-native-project-folder-template/wiki/Credits-and-licences) of the guide.
