@@ -6,6 +6,8 @@ One folder for one project. You open it in your AI app and work as usual. The fo
 
 Free to use, change and share, with credit. By Tushar Kant Naik, https://tusharkantnaik.com
 
+> **Status:** version 2.4 is being finished. The folder's files and the download arrive here when it is published. Until then this page shows what is coming.
+
 ## Why this folder
 
 - An AI chat forgets. A new chat starts from zero, and so does another AI app or another computer.
