@@ -1,0 +1,26 @@
+# SHA-256 code of every file in the blank template. "fixed" files stay the same in every project, "same" files too, but only the full project has them. "yours" are filled in.
+7b50d15feae7b63b94d845b2fa6e19e3220527c5b0cac69303b7fc19bd7484a8  fixed  .claude/CLAUDE.md
+2ab408976e87e18c7c3b074391c54e72321121b9d2982bc8591c32b31243fda7  fixed  .claude/settings.json
+9e4638f72a879d620d0488d3f3eac1d8dc77fd0e6092d425bea6c0cd6c5c435b  fixed  .codex/hooks.json
+fd4f93901099e452cfbb0b358544cb441ac38a999b68f4ee5f86da412fc9f341  fixed  .gemini/settings.json
+1a09d93778eebcfb40f5eb22d9edf3213e87f51e9ce42b56b87bafde6f0c4a40  fixed  .template/CONTEXT.md
+a383dd851fcc61be2775eb2d6b4ee132f02aac3d7f9c1940f5e30cf2cd01304c  fixed  .template/HOW-TO.md
+86149b01106bbfe823759ccde8054f4b427d7a3f3afaa1f87b3bbf25a8aca61d  fixed  .template/LICENSE.md
+c86993c61c5ce62de78ad962e4ac0ddb5c39be2062ecee62f77a0473bce33567  same  .template/OWNER.md
+93b3826cd88615834e1266c1755b0efb7ab692c7dbc6d9a56fbd141653cc5004  fixed  .template/TEMPLATE.md
+bfef5a3cbd620e62b99561e34340bd52c2b40143d0e24c584fba9f77cb8093b2  fixed  .template/TERMS.md
+f922ed325b0b32e5fc279b9cd0c953e5d7f1fd46d05efb6d004945375d163ae2  fixed  .template/blank-piece/CONTEXT.md
+f1f0a990b9525c29fe5577fa9775bba662cac51fb34e39e665d4e88b7036fc66  fixed  .template/handoff-rules.md
+6aae8fb3bff66b96be8ccdb10383625556acae0e1842089daa9a00fadf04bf91  fixed  .template/helper.cjs
+4a3f9f28633c2a874c39b0da1fb94552ea24c56e2b6dc398eb6a8a43226ee851  fixed  .template/package.json
+69da7d76e294e66f604aab151c876867df81315e295f9cf619e00de93eee2960  same  .template/part/PART.md
+8305414a7856c148b717942699df14fc51912e93dfc7a40558bd271570698acb  fixed  .template/script.cjs
+471276b2a9760d8c3d70ea76c5bc099300eb964a4fa2f1e0d246c29c7853b483  same  .template/setup/kinds.md
+c62a29a41255bdef1f924cbcf5829819540955cfbd6f27fb051153f60232e0cf  same  .template/setup/questionnaire.md
+19b68da856f470badaafa933b93f90ab66e291cc12000a1888547766d6b0c270  fixed  AGENTS.md
+437b4122bfcc1801c429c016f1ae4de7d4cedcd3fbcf61a90fe64cb46c7897a9  fixed  README.md
+5a7f20fa52135c6a5dc2011a91066cea483cd75c420f04240031a87b2b8c646c  yours  my-project/PROJECT.md
+63f17139c542086cd3b5bf3fb61e238a208a5c60c20128af311a4c89859196f8  yours  my-project/README.md
+1c2f62ec0c3274971327c677a65f1fe5706f67e52655f247161eccde9e0d59d9  yours  my-project/SUMMARY.md
+5b7ee006c331c917449e61d3e0e9cd6a2dcd7975ff7efbc0542a11c03d5ed03b  yours  my-project/files/INDEX.md
+e38827a757b06c3d99097dbdc05b6571d063a37be12d369fe26477ca031db568  yours  my-project/history/lessons.md

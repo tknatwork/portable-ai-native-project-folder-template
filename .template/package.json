@@ -1,0 +1,4 @@
+{
+  "private": true,
+  "description": "Stops Node from reading a package.json outside this folder. The script needs no packages and installs nothing."
+}

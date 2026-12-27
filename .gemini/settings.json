@@ -1,0 +1,70 @@
+{
+  "context": {
+    "fileName": [
+      "AGENTS.md"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "project-notes-start",
+            "command": "node .template/helper.cjs start Gemini",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "project-notes-prompt",
+            "command": "node .template/helper.cjs prompt Gemini",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace|run_shell_command",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "project-notes-guard",
+            "command": "node .template/helper.cjs guard Gemini",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "project-notes-stop",
+            "command": "node .template/helper.cjs stop Gemini",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "project-notes-end",
+            "command": "node .template/helper.cjs end Gemini",
+            "timeout": 30000
+          }
+        ]
+      }
+    ]
+  }
+}
