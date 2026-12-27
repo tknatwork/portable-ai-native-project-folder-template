@@ -1,4 +1,4 @@
-# Portable AI-native Project Folder Template, version 2.5
+# Portable AI-native Project Folder Template, version 2.5.2
 Feedback: https://tally.so/r/peVNzE
 These files are the same in every project and every part. Nobody edits them inside a project. Send ideas to the template keeper.
 - README.md
@@ -11,6 +11,7 @@ These files are the same in every project and every part. Nobody edits them insi
 - .gemini/settings.json
 - .template/TEMPLATE.md
 - .template/TERMS.md
+- .template/MANUAL.md
 - .template/LICENSE.md
 - .template/CONTEXT.md
 - .template/HOW-TO.md
@@ -23,6 +24,7 @@ These files are the same in every project and every part. Nobody edits them insi
 - .template/SHARING.md
 - .template/package.json
 - .template/files.txt
+- .template/earlier-files.txt
 - .template/OWNER.md (only in the full project)
 - .template/part/PART.md (only in the full project)
 - .template/setup/questionnaire.md (only in the full project)
@@ -46,6 +48,7 @@ For the AI, when "node" is not found, when the script says that Node is too old,
 - This way of installing is new in 2.4 and was not tried on every system. Does anything look different from what is said here? Stop, and give the steps.
 
 ## Changes
+- 2.5.2: README.md is short now and goes step by step. The longer text is in .template/MANUAL.md, for reading without internet. Nothing works differently. .template/earlier-files.txt holds the codes of the files of 2.5, so that a project made with 2.5 is still known as the template's own.
 - 2.5: "Done. Wrap it up!" ends a chat, and "wind up" still works. Sharing in three kinds: "pack my project" asks who the zip is for: Public (anyone), Invited (asks for a name on your list, a reminder and not a lock) or Private (opens only on the computers of the people you choose, nobody types a password). Before each zip for others you see what goes in, and only your yes makes it. my-project/owner-only/ and your yes to the terms stay out of zips for others, and the list warns when a sentence from owner-only stands in another place. New words: "take out of my notes: WORDS" and "put in my notes: WORDS". Each zip has a first page for the person who opens it, and "send it back" returns a project or part to its sender. When a part for this person exists, the script asks which of the two should go out. An opened copy knows its person and its number, and anyone with an open copy can add or take off members. For Private each computer has its own key, in a folder in the home folder. The lock is new, and no security expert has checked it yet. The two licences lie in the blank template as full texts too, and move to .template/ in a project.
 - 2.4: made for a person who is new to AI tools. Everything of yours is in my-project/. The template's parts are hidden, and only README.md and AGENTS.md stay next to your folder. my-project/README.md shows your project so far and updates itself. The folder tidies itself: older notes, old file versions and loose files are moved and never deleted, and each piece keeps one page with what was decided, its own next step and its own open question. "pack my project" makes one zip for another computer or AI app. Start by renaming the folder and typing "hello". Updates are written only when several people work on a project. A part is made with a command. Old folders move over with the upgrade command. A copy for the next person carries a number in its name, copy 1, copy 2 and so on, and says the way the folder has gone. The folder that was copied says where the work went. A new person always works in a copy of their own, and hears first where the person before stopped. Did that person leave a chat open without "wind up"? Then the new person also chooses how to go on. Pages stay short: a page that the script builds keeps its newest part and names the page with the rest, and the script says when a page that people write gets too long. Node is checked at the start: a newer one is recommended in one line, and when it is missing your AI says so and offers to install it. In a cloud session, each session asks who is typing, the AI first looks whether the project was started on another branch, and it commits and pushes the notes after its reply. Files in my-project/owner-only/ are counted in notes, not named. The licence page names the work of others that this template builds on. A Git repository is the project as it is: it starts in place, and it is passed on in place, without a second folder, because Git keeps its earlier states.
 - 2.3: "wind up" ends a session: files and notes are finished, and you see what is saved, the next step and a feedback link. "hand over to NAME" makes a full copy for the next person. It says where it came from and where to start, and the original stays as it is. Setup now ends with these rules. In apps without hooks, the blank template gets its own project folder right after the yes, and notes from older chats can be checked in one go. The blank template tells you where to find a project that you already started. An idea of yours that is not decided gets its own label in the notes. One chat keeps one record. What still waits for your yes is named before a handover, so one check is enough.

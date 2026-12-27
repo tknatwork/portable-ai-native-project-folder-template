@@ -4,6 +4,7 @@ All paths start at the top of the project folder.
 |---|---|---|
 | A new project, or the person types "setup" | .template/setup/questionnaire.md, if it is here | The files it names |
 | Continue a piece | Its my-project/work/NUMBER-NAME/CONTEXT.md, its page in my-project/history/pieces/, and the newest note in my-project/history/sessions/ | That piece's output/ |
+| The person asks how this folder works, which app to use, or what to do when something looks wrong | .template/MANUAL.md | Nothing |
 | Start a new piece | my-project/history/lessons.md | A copy of .template/blank-piece as my-project/work/NUMBER-NAME, with the next number |
 | The person brings or pastes an update from someone else | Nothing | It unchanged in my-project/updates/, named by date, time and sender. Say which newer files are still missing here |
 | Find or file a document, image or other file | my-project/files/INDEX.md | A "Keep file" line in the Project notes block |
