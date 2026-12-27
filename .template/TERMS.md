@@ -1,0 +1,56 @@
+# Please read before you start
+<!-- short -->
+PLEASE READ BEFORE YOU START
+What this folder does by itself, once you agree:
+- After each of your messages, a small script (.template/helper.cjs, in a hidden folder) saves short notes in my-project/history/: the date and time, your name, what was decided, made or dropped, and which files changed. Files in my-project/owner-only/ are counted, not named. It does not save the full chat.
+- It keeps the folder tidy. Older notes, old file versions and files saved loose are moved into folders inside my-project/, and you are told. It never deletes anything.
+- Everyone who receives this folder can read those notes, and the project owner keeps them at the end. You check your notes before each handoff.
+- Before a handoff, the check names files that changed without a note, also while notes were off. It does not say who changed them.
+- The script works only in this folder and does not use the internet. The exceptions, each only when you type the words: a full copy next to this folder (when you type "hand over to NAME", or when you start in a folder where someone else worked last; no copy is made in a Git repository), one zip next to it ("pack my project"), and reading a part that came back. Your AI app still sends what it reads to its own provider.
+- Writing notes uses a little of your AI allowance with each message.
+You stay in control: type "notes off" to pause, "review notes" to read what was saved, "wind up" before you close a chat. To remove it all, ask "show me the terms".
+<!-- short -->
+
+## What to keep out
+Never put passwords, personal data, health or money details, or another client's work in this folder. The script takes out words that look like an e-mail address, a phone number, a password or a key, but it cannot recognise everything private. You are responsible for what you hand over.
+
+## What is saved about your agreement
+One line in .template/state/agreed.txt: date and time, yes or no, the name you typed, and a short code for this computer and your account on it. The code shows neither name, and it is also in each of your notes, so that two people called Tom stay apart. The script also keeps .template/state/seen.txt, a list of the files in this folder, and .template/state/records.txt, the names of the notes. They let the check find a change or a missing note. Someone who receives the folder is asked again on their own computer. In a cloud session the code belongs to that session, so each new session asks who is typing.
+
+## What the tidying moves
+- Notes: when my-project/history/sessions/ holds more than 12 notes, or they get long, the older ones go to my-project/history/older/, unchanged. The page of each piece in my-project/history/pieces/ keeps what was decided, dropped, learned and made.
+- Loose files: a file or folder saved at the top of this folder, of my-project/, of my-project/files/ or of my-project/work/ goes to my-project/files/inbox/. A loose file that is already kept with the same content is not kept a second time.
+- File versions: when a file has more than two filed versions, the older ones go to my-project/files/older-versions/.
+- Long pages: a page that the script builds keeps its newest part, and the earlier part goes to a page next to it with "-earlier" in its name. The script never shortens a page that you or your AI wrote. It only says that the page is too long.
+Nothing is deleted, and nothing leaves this folder.
+
+## When you take the project along
+You type "pack my project". The zip holds everything in this folder with its hidden parts, also the line that says who agreed here: your name, the time and a code that stands for your computer. Not in it: files you left out, and folders like .git. The script sends nothing: you move the zip yourself. On another computer you are asked for your yes again.
+
+## When someone else continues
+You type "hand over to NAME", read your notes once, and type "notes checked". The copy is a new folder next to this one. Its name ends with -copy-1-NAME, -copy-2-NAME and so on: the number says through how many hands the project has gone. It holds everything in this folder, except your yes, files you left out, my-project/owner-only/held-back.md, and folders like .git. The page COPIED-FROM.md in it names you, the next person, the date, the way the folder has gone so far and the next step. In this folder the script adds one line to PASSED-ON.md, so that anyone who opens it later sees where the work went. The script sends nothing: you give the copy to that person yourself. The next person is asked for their own yes.
+
+## When you go on after someone else
+Did they type "hand over to NAME"? Then the copy was made for you, and you work in it. Did they type "wind up"? That means "I stop for now". You are asked nothing: you hear where they stopped, and the script makes your own numbered copy next to this folder. In a Git repository it marks the folder as the next copy instead. Did they leave their chat open, with neither of the two? You are told first, with what their notes say about the last piece of work and the next step. Best ask them. You choose: "go on, ask later", "close as done" or "close as not finished". Each makes your own numbered copy next to this folder, and the folder you got stays as it was. A note that you close says that you closed it, when, and as what. It never says that the other person checked it.
+
+## Other folders the script makes, only when asked
+In the blank template, "I agree. Project: NAME" makes your project's folder next to it. For an owner, the commands "part" and "upgrade" make a new folder next to this one. None of them changes anything else outside this folder.
+
+## The feedback link
+When you wind up a session, the script shows a link to a form of the template's author. It is only shown. Nothing is sent unless you open it and fill it in. Leave out names and private details there too.
+
+## What this does not replace
+- Your AI app may ask whether you trust this folder, or want to allow a step. That question is separate. Read it, and decide for yourself. Codex also asks you to review the hooks.
+- The check shown with these terms says what was compared. It cannot promise that a folder is safe, and it is not a virus scan. Scan a folder you received with your antivirus, and compare the list code with the page where you got the template.
+- In a Git repository no copy is made when the folder is passed on. The folder goes on as it is, and Git keeps the earlier states. The script only reads in .git: the last commit and the names of the branches. It never runs Git. The next person gets the whole repository, also what a copy would leave out. Your notes and files are part of the repository, so keep it private.
+- In a Git repository whose project is still blank, your yes is held for a moment: the AI first looks whether the project was already started on another branch, and asks you if it finds one.
+- In a cloud session or a container, a copy or a zip next to the folder may not be kept, and notes written after the AI's last reply are not in a Git commit yet. In a cloud session of Claude Code the script asks the AI to commit and push them after the reply. Elsewhere it says so when it matters, and saving them is up to you.
+- The template comes as it is, without any guarantee. Keep your own backup.
+
+## How to stop
+- Pause for this session: type "notes off".
+- Turn it off for you in this folder: type "notes off for good". To turn it on again: "I agree. Name: YOUR NAME".
+- Remove it from this folder: delete AGENTS.md and the hidden folders .template, .claude, .codex and .gemini. On a Mac, press Command, Shift and full stop in Finder to see names that start with a dot. Everything in my-project/ stays. Nothing is installed outside this folder.
+
+## Licence
+The template may be used, changed and shared, also for paid work, with credit. See .template/LICENSE.md. What you make with it is yours.

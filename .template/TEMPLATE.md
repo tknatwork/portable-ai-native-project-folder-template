@@ -1,0 +1,51 @@
+# Portable AI-native Project Folder Template, version 2.4
+Feedback: https://tally.so/r/peVNzE
+These files are the same in every project and every part. Nobody edits them inside a project. Send ideas to the template keeper.
+- README.md
+- AGENTS.md
+- .claude/CLAUDE.md
+- .claude/settings.json
+- .codex/hooks.json
+- .gemini/settings.json
+- .template/TEMPLATE.md
+- .template/TERMS.md
+- .template/LICENSE.md
+- .template/CONTEXT.md
+- .template/HOW-TO.md
+- .template/handoff-rules.md
+- .template/blank-piece/CONTEXT.md
+- .template/helper.cjs
+- .template/script.cjs
+- .template/package.json
+- .template/files.txt
+- .template/OWNER.md (only in the full project)
+- .template/part/PART.md (only in the full project)
+- .template/setup/questionnaire.md (only in the full project)
+- .template/setup/kinds.md (only in the full project)
+
+Everything in my-project/ belongs to the project. The script builds three things there, so do not edit them: my-project/README.md, my-project/files/INDEX.md with its "-earlier" pages, and my-project/history/pieces/. When a folder is passed on, it also writes COPIED-FROM.md in the copy and PASSED-ON.md in the folder that was copied.
+The script keeps its own lists in .template/state/. They are different in every copy.
+
+A folder whose name starts with "project-template" or "portable-ai-native-project-folder" is treated as the blank original, unless it is a Git repository or someone has agreed in it. To change the template itself, copy it, give the copy another name, type "No thanks", edit, and rebuild .template/files.txt.
+
+## Node
+The script needs Node 18 or newer, and 24.7 or newer is recommended. Without Node the folder still works: the AI keeps the notes by the written rules.
+For the AI, when "node" is not found, when the script says that Node is too old, or when the person asks you to install or update it:
+- Say it once, in plain words: notes and tidying do not run by themselves, nothing is lost, and you keep the notes yourself until it is fixed. Already told in an earlier note? Do not repeat it.
+- Give two choices. They do it themselves: nodejs.org, the version marked LTS, install it, then quit and reopen the AI app. Or you do it for them, if this is their own Mac or Windows computer and you can run commands on it.
+- Do it only after a clear yes, and say first what will come. You download the installer of the newest LTS version from nodejs.org: nodejs.org/dist/index.json lists the versions, and the files are in nodejs.org/dist/vVERSION/, a .pkg for a Mac and an .msi for Windows. You compare its SHA-256 with the one in SHASUMS256.txt in the same place. Then you open it. The installer's own window appears: the person clicks through it and types the computer's password there if it asks, never in the chat. Their AI app may also ask them to allow the download and the opening. Those answers are theirs.
+- Use nothing but nodejs.org, and install no other program for this. The numbers differ, something is blocked, or the person is not sure? Stop, and give the steps for doing it themselves.
+- After the install they quit and reopen the AI app. Until then, keep the notes yourself.
+- Until Node is there, "pack my project", "hand over to NAME" and "tidy up" cannot run. Do not offer them. The person types one? Say that it needs Node, and that their computer can zip the whole folder by itself: right-click it.
+- On Linux, give the steps for their system and do not install. In a cloud session it is not their computer: say nothing. In a browser chat say nothing about Node.
+- This way of installing is new in 2.4 and was not tried on every system. Does anything look different from what is said here? Stop, and give the steps.
+
+## Changes
+- 2.4: made for a person who is new to AI tools. Everything of yours is in my-project/. The template's parts are hidden, and only README.md and AGENTS.md stay next to your folder. my-project/README.md shows your project so far and updates itself. The folder tidies itself: older notes, old file versions and loose files are moved and never deleted, and each piece keeps one page with what was decided, its own next step and its own open question. "pack my project" makes one zip for another computer or AI app. Start by renaming the folder and typing "hello". Updates are written only when several people work on a project. A part is made with a command. Old folders move over with the upgrade command. A copy for the next person carries a number in its name, copy 1, copy 2 and so on, and says the way the folder has gone. The folder that was copied says where the work went. A new person always works in a copy of their own, and hears first where the person before stopped. Did that person leave a chat open without "wind up"? Then the new person also chooses how to go on. Pages stay short: a page that the script builds keeps its newest part and names the page with the rest, and the script says when a page that people write gets too long. Node is checked at the start: a newer one is recommended in one line, and when it is missing your AI says so and offers to install it. In a cloud session, each session asks who is typing, the AI first looks whether the project was started on another branch, and it commits and pushes the notes after its reply. Files in my-project/owner-only/ are counted in notes, not named. The licence page names the work of others that this template builds on. A Git repository is the project as it is: it starts in place, and it is passed on in place, without a second folder, because Git keeps its earlier states.
+- 2.3: "wind up" ends a session: files and notes are finished, and you see what is saved, the next step and a feedback link. "hand over to NAME" makes a full copy for the next person. It says where it came from and where to start, and the original stays as it is. Setup now ends with these rules. In apps without hooks, the blank template gets its own project folder right after the yes, and notes from older chats can be checked in one go. The blank template tells you where to find a project that you already started. An idea of yours that is not decided gets its own label in the notes. One chat keeps one record. What still waits for your yes is named before a handover, so one check is enough.
+- 2.2: setup asks three short questions instead of nine, fills in the rest, and shows what it understood. It starts by itself after you agree. Colours and rights are asked when they matter. In apps without hooks, your yes is recorded before anything else. A new chat on the same computer does not ask for it again, and "notes off" and "notes off for good" work there too. The filter takes out whole phone numbers. The AI looks at a page or picture before it asks for your yes, or says that it could not.
+- 2.1: a merge command for returned parts. Notes can be checked in apps without hooks. "I agree" and "no thanks" count only before you have agreed. The check finds changes without a note, missing notes, keys and passwords, and files that steer an AI app. "notes checked" shows if the folder is ready. Notes with other labels are kept. Private words are taken out, not the whole line. Only the session that made a record can add to it. Drafts are saved first and approved after. A changed decision is corrected everywhere at once. Another person on the same computer types "I agree. Name: X". A late summary is mentioned at the start. Sales and business as kinds of work.
+- 2.0: notes save themselves in apps with hooks. Terms to accept first. Files sorted by type and date. A check of the folder. Kinds of work in setup. Licence.
+- 1.0: first version.
+
+Credit and licences: .template/LICENSE.md

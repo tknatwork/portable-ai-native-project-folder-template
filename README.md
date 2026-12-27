@@ -6,8 +6,6 @@ One folder for one project. You open it in your AI app and work as usual. The fo
 
 Free to use, change and share, with credit. By Tushar Kant Naik, https://tusharkantnaik.com
 
-> **Status:** version 2.4 is being finished. The folder's files and the download arrive here when it is published. Until then this page shows what is coming.
-
 ## Why this folder
 
 - An AI chat forgets. A new chat starts from zero, and so does another AI app or another computer.
@@ -124,4 +122,4 @@ Your old project keeps working as it is. To move it to this layout, open a blank
 
 By Tushar Kant Naik, https://tusharkantnaik.com. Text: CC BY 4.0. Script: MIT. You may use, change and share it, also for paid work, with the credit line in .template/LICENSE.md. What you make with it is yours.
 
-Built on the work of others: the [Interpretable Context Methodology](https://github.com/RinDig/Interpretable-Context-Methodology) by Jake Van Clief and David McDermott (folder structure, MIT), the [Git Context Controller](https://arxiv.org/abs/2508.00031) by Junde Wu and co-authors (notes in layers and their archive) and the paper [Nested Learning](https://arxiv.org/abs/2512.24695) by Ali Behrouz and co-authors (short, medium and long memory). They took no part in this template and do not endorse it. Details: .template/LICENSE.md and the [credits page](https://github.com/tknatwork/portable-ai-native-project-folder-template/wiki/Credits-and-licences) of the guide.
+Built on the work of others: the Interpretable Context Methodology by Jake Van Clief and David McDermott (folder structure, MIT), the Git Context Controller by Junde Wu and co-authors (notes in layers and their archive) and the paper Nested Learning by Ali Behrouz and co-authors (short, medium and long memory). They took no part in this template and do not endorse it. Details: .template/LICENSE.md.
