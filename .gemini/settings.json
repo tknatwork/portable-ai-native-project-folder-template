@@ -24,7 +24,7 @@
             "type": "command",
             "name": "project-notes-prompt",
             "command": "node .template/helper.cjs prompt Gemini",
-            "timeout": 30000
+            "timeout": 300000
           }
         ]
       }

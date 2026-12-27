@@ -1,4 +1,10 @@
 {
+  "permissions": {
+    "deny": [
+      "Read(~/.ai-native-project-folder/**)",
+      "Edit(~/.ai-native-project-folder/**)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -29,7 +35,7 @@
               "prompt",
               "Claude Code"
             ],
-            "timeout": 30
+            "timeout": 300
           }
         ]
       }

@@ -23,4 +23,5 @@ HANDOFF.md answers: What is this, and is it approved? What is it for? What do I 
 - The receiver runs the same check, and returns a handoff that is not ready.
 - Did this person say no to the notes? Then their approved update takes the place of the record. The check only names the files. Read the update, and ask the person what it leaves out.
 
+Sending it as a zip? "pack my project" makes one with the hidden folders and without what must stay here: .template/SHARING.md.
 Sharing outside the project? Keep .template/LICENSE.md in the folder. It holds the template's credit line.
