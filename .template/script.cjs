@@ -1,4 +1,4 @@
-// Project script, version 2.5. Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com. MIT licence, see LICENSE.md.
+// Project script, version 2.5.2. Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com. MIT licence, see LICENSE.md.
 // It is started by helper.cjs, which is next to it and first checks that Node is new enough (18 or newer).
 // What it does: asks for your agreement, saves short notes with the date and time, sorts files, tidies the folder, and checks it before a handoff.
 // What it never does: use the internet, start another program, delete your files, or touch anything outside this folder.
@@ -1025,7 +1025,7 @@ function upgrade(arg) {
   if (!isTemplate()) return { no: 'Run this in a blank copy of the new template, a folder that still has the name the template came with. It makes a new folder next to the old one.' };
   if (!arg || !has('automation/helper.cjs') || !has('TEMPLATE.md')) return { no: has('.template/helper.cjs') ? 'That folder already has the new layout. Nothing to do.' : `No project made with an older version of this template was found at: ${old}\nType:  upgrade FOLDER  with the full place of the old project folder, for example:  upgrade ${path.join(os.homedir(), 'Documents', 'My-Project')}` };
   if (BLANK.test(name)) return { no: 'That is a blank template, not a project. Nothing to move over.' };
-  let n = 1, to; do { to = path.join(path.dirname(old), `${name}-v2.5${n > 1 ? '-' + n : ''}`); n++; } while (fs.existsSync(to));
+  let n = 1, to; do { to = path.join(path.dirname(old), `${name}-v2.5.2${n > 1 ? '-' + n : ''}`); n++; } while (fs.existsSync(to));
   const part = has('PART.md'), kinds = new Map([...read(at(TPL, 'files.txt')).matchAll(/^[0-9a-f]{64}  (\w+)  (.+)$/gm)].map(m => [m[2], m[1]])), copy = (from, f) => { fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true }); fs.copyFileSync(from, path.join(to, f), fs.constants.COPYFILE_EXCL); };
   for (const f of walk()) if (!/^\.template\/state\//.test(f) && (!f.startsWith(MINE + '/') || f.endsWith('.gitkeep')) && !(part && kinds.get(f) === 'same')) copy(at(f), f); // the new template's own files
   const MAP = [[/^(PROJECT|SUMMARY)\.md$/, 'my-project/$1.md'], [/^memory\/short\/(.+)$/, 'my-project/history/sessions/$1'], [/^archive\/(?:.*\/)?memory-short\/((\d{4}-\d\d)-[^/]+\.md)$/, 'my-project/history/older/$2/$1'], [/^archive\/(.+)$/, 'my-project/history/archive/$1'], [/^memory\/medium\/(.+)$/, 'my-project/history/earlier-pages/$1'], [/^memory\/long\/(.+)$/, 'my-project/history/$1'], [/^memory\/extracts\/(.+)$/, 'my-project/history/extracts/$1'],
