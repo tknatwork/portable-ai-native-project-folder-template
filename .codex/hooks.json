@@ -17,7 +17,7 @@
           {
             "type": "command",
             "command": "node .template/helper.cjs prompt Codex",
-            "timeout": 30
+            "timeout": 300
           }
         ]
       }

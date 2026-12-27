@@ -1,4 +1,4 @@
-// Portable AI-native Project Folder, version 2.4. Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com. MIT licence, see LICENSE.md.
+// Portable AI-native Project Folder, version 2.5. Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com. MIT licence, see LICENSE.md.
 // The apps and the AI call this small file. It only checks that Node is new enough, and then runs script.cjs, which is next to it and does the work.
 // It is written in old-style JavaScript on purpose, so that an old Node can still read it and say what is wrong in plain words.
 var NEED = 18, have = parseInt(process.versions.node, 10), what = process.argv[2] || '';

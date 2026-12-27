@@ -28,8 +28,8 @@ Then check that no {{ is left in my-project/PROJECT.md, my-project/SUMMARY.md an
 - One first step that you suggest. "Do you have files already? Save them in my-project/files/inbox/ and tell me."
 > **Good to know**
 > - Your project is this folder: FULL PATH OF THIS FOLDER. Next time, open this folder in your app. Everything of yours is in my-project/ inside it.
-> - Stopping for now? Type **wind up** before you close the chat. I finish the files and the notes, and tell you what is saved and what comes next.
-> - The folder remembers, not the chat. A new chat, another AI app or another computer can go on from it. To take it along, type **pack my project**.
+> - Stopping for now? Before you close the chat, type: **Done. Wrap it up!** I finish the files and the notes, and tell you what is saved and what comes next.
+> - The folder remembers, not the chat. A new chat, another AI app or another computer can go on from it. To take it along, or to share it, type **pack my project**.
 > - Someone else will continue? Type **hand over to NAME**. That person gets a full copy with a page that says where to start. Your folder stays as it is.
 
 In a cloud session of a Git repository, change two of the five lines. The first: "Your project is this repository, on the branch NAME OF THE BRANCH. Everything of yours is in my-project/ inside it." The fourth: "Someone else will continue? Type **hand over to NAME**. The folder then gets a page that says where to start. No second folder is made, because Git keeps this one." In any other Git repository, change only the fourth.
