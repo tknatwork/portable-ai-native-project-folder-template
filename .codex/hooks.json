@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .template/helper.cjs start Codex",
+            "command": "node .agents/helper.cjs start Codex",
             "timeout": 30
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .template/helper.cjs prompt Codex",
+            "command": "node .agents/helper.cjs prompt Codex",
             "timeout": 300
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .template/helper.cjs guard Codex",
+            "command": "node .agents/helper.cjs guard Codex",
             "timeout": 30
           }
         ]
@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .template/helper.cjs stop Codex",
+            "command": "node .agents/helper.cjs stop Codex",
             "timeout": 30
           }
         ]
@@ -50,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .template/helper.cjs end Codex",
+            "command": "node .agents/helper.cjs end Codex",
             "timeout": 3
           }
         ]

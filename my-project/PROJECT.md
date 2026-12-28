@@ -23,4 +23,4 @@ Session data: each person keeps their own chats until the project is done or the
 Update headings: Status (draft, or approved by NAME) / Changed / Decided and why / Needs from others / Held back (ask me)
 Under "Held back", never write "nothing". Is something held back? Say only that there is something, and write what it is in my-project/owner-only/held-back.md. Is nothing held back? Leave the heading out.
 
-Made with the Portable AI-native Project Folder Template by Tushar Kant Naik, https://tusharkantnaik.com. See .template/LICENSE.md.
+Made with the Portable AI-native Project Folder Template by Tushar Kant Naik, https://tusharkantnaik.com. See .agents/LICENSE.md.

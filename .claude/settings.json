@@ -1,5 +1,8 @@
 {
   "permissions": {
+    "allow": [
+      "Edit(/.project-state/catch-up-*.md)"
+    ],
     "deny": [
       "Read(~/.ai-native-project-folder/**)",
       "Edit(~/.ai-native-project-folder/**)"
@@ -14,10 +17,12 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PROJECT_DIR}/.template/helper.cjs",
+              "${CLAUDE_PROJECT_DIR}/.agents/helper.cjs",
               "start",
               "Claude Code"
             ],
+            "bash": "node .agents/helper.cjs start \"GitHub Copilot\"",
+            "powershell": "node .agents/helper.cjs start \"GitHub Copilot\"",
             "timeout": 30
           }
         ]
@@ -31,10 +36,12 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PROJECT_DIR}/.template/helper.cjs",
+              "${CLAUDE_PROJECT_DIR}/.agents/helper.cjs",
               "prompt",
               "Claude Code"
             ],
+            "bash": "node .agents/helper.cjs prompt \"GitHub Copilot\"",
+            "powershell": "node .agents/helper.cjs prompt \"GitHub Copilot\"",
             "timeout": 300
           }
         ]
@@ -48,10 +55,31 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PROJECT_DIR}/.template/helper.cjs",
+              "${CLAUDE_PROJECT_DIR}/.agents/helper.cjs",
               "guard",
               "Claude Code"
             ],
+            "bash": "node .agents/helper.cjs guard \"GitHub Copilot\"",
+            "powershell": "node .agents/helper.cjs guard \"GitHub Copilot\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.agents/helper.cjs",
+              "shorten",
+              "Claude Code"
+            ],
+            "bash": "node .agents/helper.cjs shorten \"GitHub Copilot\"",
+            "powershell": "node .agents/helper.cjs shorten \"GitHub Copilot\"",
             "timeout": 30
           }
         ]
@@ -65,10 +93,12 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PROJECT_DIR}/.template/helper.cjs",
+              "${CLAUDE_PROJECT_DIR}/.agents/helper.cjs",
               "stop",
               "Claude Code"
             ],
+            "bash": "node .agents/helper.cjs stop \"GitHub Copilot\"",
+            "powershell": "node .agents/helper.cjs stop \"GitHub Copilot\"",
             "timeout": 30
           }
         ]
@@ -82,10 +112,12 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PROJECT_DIR}/.template/helper.cjs",
+              "${CLAUDE_PROJECT_DIR}/.agents/helper.cjs",
               "end",
               "Claude Code"
             ],
+            "bash": "node .agents/helper.cjs end \"GitHub Copilot\"",
+            "powershell": "node .agents/helper.cjs end \"GitHub Copilot\"",
             "timeout": 30
           }
         ]
