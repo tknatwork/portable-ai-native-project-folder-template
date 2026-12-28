@@ -5,7 +5,7 @@ Keep this credit line when you share the template, a changed version of it, or a
 
 > Portable AI-native Project Folder Template by Tushar Kant Naik, https://tusharkantnaik.com. Text: CC BY 4.0. Script: MIT. Its folder structure follows the Interpretable Context Methodology by Jake Van Clief and David McDermott.
 
-The full texts of both licences are in the files LICENSE-CC-BY-4.0 and LICENSE-MIT: at the top of the blank template, and in .template/ of a project. This page says which one covers what.
+The full texts of both licences are in the files LICENSE-CC-BY-4.0 and LICENSE-MIT: at the top of the blank template, and in .agents/ of a project. This page says which one covers what.
 
 If you changed the template, say so next to the credit line. Using it privately needs no credit.
 
@@ -14,7 +14,7 @@ Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
 
 ## The script and settings
-The files .template/helper.cjs, .template/script.cjs, .template/share.cjs and .template/open.cjs, and the files in .claude/, .codex/ and .gemini/.
+The files .agents/helper.cjs, .agents/script.cjs, .agents/share.cjs and .agents/open.cjs, and the files in .claude/, .codex/ and .gemini/.
 Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com
 Licensed under the MIT License, with the text below.
 

@@ -1,8 +1,9 @@
 # Manual
 
 The longer version of README.md, for reading without internet. The newest one is the guide: https://github.com/tknatwork/portable-ai-native-project-folder-template/wiki
+What changed in each version: https://github.com/tknatwork/portable-ai-native-project-folder-template/wiki/Version-history
 
-You can also ask your AI. It can read this page.
+You can also ask your AI.
 
 ## Why this folder
 
@@ -23,6 +24,12 @@ You can also ask your AI. It can read this page.
 
 The AI shows the terms and asks three short questions. After that you just work. Before you close a chat, type: Done. Wrap it up!
 
+When does what start?
+
+- The project starts right after you type the line that you are shown, with "I agree" in it. Before that, nothing is saved.
+- The notes start with your first message after that. The script saves them after each reply.
+- About every 15 minutes, the script asks your AI to look back over the chat and to add what is missing in the notes. In a long reply it does that in between, and after the app has shortened a long chat, the AI gets its notes back. In apps without hooks, your AI follows the same rule by itself.
+
 **You do not have to stay in one chat.** Your work is saved in the folder, not in the chat. Next time, open the same folder, start a new chat and type: hello
 
 You did not rename the folder? After you agree, it makes a copy with your project's name next to itself, and you open that copy from then on. Only a Git repository becomes your project as it is.
@@ -31,9 +38,9 @@ Do you use GitHub? [Make your own private copy](https://github.com/new?template_
 
 ## What you need
 
-- A Mac, Windows or Linux computer, and an AI app that can open a folder on it. Windows was tried on one Windows 11 computer. In a browser chat it works only by hand.
+- A Mac, Windows or Linux computer, and an AI app that can open a folder on it. In a browser chat it works only by hand.
 - For notes that save themselves: Node, a free program from nodejs.org. Take the version marked LTS (18 or newer works). If it is missing, your AI says so and offers to install it.
-- No coding, and no account or payment for the template. Your AI app may need its own account or plan.
+- No coding and no payment. Your AI app may need its own account or plan.
 
 ## Good to know before you start
 
@@ -43,7 +50,7 @@ Do you use GitHub? [Make your own private copy](https://github.com/new?template_
 - Writing notes uses a little of your AI allowance with each message.
 - The check of the folder is not a virus scan, and the template is not a security tool.
 - It comes as it is, without any guarantee. Keep your own backup: type "make a backup".
-- You see the terms before anything else, and no notes are saved before you agree. The full terms: .template/TERMS.md
+- The full terms: .agents/TERMS.md
 
 ## What is in this folder
 
@@ -53,15 +60,16 @@ Do you use GitHub? [Make your own private copy](https://github.com/new?template_
 
 The rest is the template, and it is hidden so that you see only what is yours:
 
-- .template/ holds the rules for the AI, a small script (helper.cjs starts script.cjs, share.cjs makes the zips), the terms, this manual and the licences (in a new folder their full texts still lie next to README.md).
-- .claude/, .codex/ and .gemini/ hold settings that let three AI apps run the script by themselves.
+- .agents/ holds the rules for the AI, a small script (helper.cjs starts script.cjs, share.cjs makes the zips), the terms, this manual and the licences.
+- .claude/, .codex/ and .gemini/ let AI apps run the script by themselves. For OpenCode, the script adds one file in .opencode/.
 
 The script saves the notes, sorts files and tidies up. It works in this folder and does not use the internet. On a Mac, press Command, Shift and full stop in Finder to see the hidden parts. Ask your AI "show me the terms" to read what the script does and how to remove it.
 
 ## What you can type at any time
 
-- Done. Wrap it up! (or: wind up): before you close a chat. The AI finishes files and notes, and you see what is saved and what comes next.
-- pack my project: makes a zip to share, or to take along. See "Share it" below.
+- Done. Wrap it up! (or: wind up): before you close a chat. The AI finishes files and notes, and you see what is saved and what comes next. Then you can pack the project with one number: 1 Public, 2 Invited, 3 Private. Or you just close the chat.
+- pack my project: makes a zip to share, or an open folder. See "Share it" below.
+- make a backup: makes a zip of everything, only for you.
 - hand over to NAME: someone else continues. They get a full copy, and your folder stays.
 - tidy up: the folder does it by itself too.
 - take out of my notes: WORDS, or put in my notes: WORDS.
@@ -73,17 +81,21 @@ The script saves the notes, sorts files and tidies up. It works in this folder a
 
 Type: pack my project. You choose who the zip is for:
 
-- Public: anyone who has the zip can open it.
+- Public: anyone who has it can open it. After you saw the list, type "yes" for one zip, or "folder" for an open folder next to your project. The open folder is a clean copy that you share as it is, for example on a shared drive. Do not work in it yourself.
 - Invited: it asks for a name on your list. A friendly reminder, not a lock.
 - Private: it opens only on the computers of the people you choose. Nobody types a password. Each of them first sends you a small file. This lock is new, and no security expert has checked it yet, so do not use it for real secrets. It needs Node 24.7 or newer.
 
 You see what goes in, and only your yes makes the zip. You send it yourself. Your folder my-project/owner-only/ stays out. Hidden folders of other programs, like .remember or .gcc, stay out too, because they can hold what was said in your chats. To take one along, add its name to the line, like "pack my project, public, with .gcc". Change your list with: add member NAME, or remove member NAME.
 
-You got such a zip? Unpack it and open START-HERE.txt in it. To return your copy later, type: send it back
+You got such a zip? The project in it is packed once more, so that every file is checked and you get a copy of your own:
+
+1. Unpack the zip, and open the unpacked folder in your AI app. START-HERE.txt in it says the same.
+2. Type: hello. The AI asks for your name (Public and Invited), and opens the project in a new folder. The chat shows where it is.
+3. Open that new folder in the app, and type: hello. From now on you work there. To return your copy later, type: send it back
 
 ## The folder looks after itself
 
-- After each message, short notes are saved in my-project/history/. The full chat is not saved.
+- The full chat is not saved, only short notes in my-project/history/.
 - When there are many notes, the older ones move to my-project/history/older/. What was decided stays on one page per piece of work.
 - A file that you save loose in the folder moves to my-project/files/inbox/, and the AI asks you what it is.
 - my-project/files/INDEX.md says which version of a file is the latest. Older ones move to my-project/files/older-versions/.
@@ -91,13 +103,13 @@ You got such a zip? Unpack it and open START-HERE.txt in it. To return your copy
 
 ## Which app
 
-- Claude Code (the Code tab of the desktop app, or a terminal), Codex in a terminal, Gemini CLI: notes and tidying run by themselves. They need Node. In Codex, also approve the hooks (type /hooks).
-- ChatGPT desktop app, Antigravity, Cursor, Copilot, OpenCode, Hermes and other apps that can open a folder: open this folder as the project or workspace. The AI reads AGENTS.md and saves the notes itself. In Antigravity: New Conversation, "No Project", "New Project", "Add Folder". The app may ask before the AI runs the script. Decide for yourself.
-- A local model, for example with Ollama: it runs inside one of the apps above. Small models follow the rules less well, so look at my-project/history/sessions/ after your first message.
+- Claude Code (Code tab of the app, or a terminal), OpenCode, and in a terminal Codex, Gemini CLI and GitHub Copilot: notes and tidying run by themselves. They need Node. In Codex, also approve the hooks (type /hooks). In OpenCode it begins once you open your project's own folder.
+- Other apps that can open a folder, such as ChatGPT, Antigravity, Cursor or Hermes: open this folder as the project. The AI saves the notes itself. The app may ask before the AI runs the script.
+- Tried with drafts of 2.6: the Claude app and OpenCode on a Mac, and Claude Code on one Windows 11 computer. Codex, Gemini CLI and GitHub Copilot ran in a Linux terminal, with prepared answers instead of a real AI. ChatGPT and Antigravity: only with older versions. Not tried: Cursor, Hermes, Copilot in VS Code.
+- A local model, for example with Ollama: it runs inside one of the apps above. Small models follow the rules less well, so check my-project/history/sessions/.
 - A chat in the browser: attach AGENTS.md and the three pages at the top of my-project/. Ask for "Project notes" at the end of each answer, and save them as a text file in my-project/files/inbox/.
-- Windows: works as on a Mac.
-- Linux: everything works as on a Mac. In a terminal, unpack a zip into a folder of its own: unzip NAME.zip -d NAME
-- A cloud session or a container, for example a Git repository opened in Claude Code on the web: the repository itself is your project, and each new session asks who is typing. Each session works on its own branch. So after your yes, the AI first looks whether the project was already started on another branch, and the closing lines name the branch that holds your work. In Claude Code on the web the AI commits and pushes the notes after its reply. The script runs by itself only in a session with exactly one repository. A zip is made next to the folder, where it may not be kept.
+- Windows and Linux: as on a Mac. In a Linux terminal, unpack a zip with: unzip NAME.zip -d NAME
+- A cloud session or a container, such as Claude Code on the web: the repository itself is your project, and each new session asks who is typing. Each session works on its own branch. After your yes, the AI looks for a branch where the project was started, and the closing lines name yours. There the AI commits and pushes the notes after its reply. The script runs by itself only in a session with exactly one repository. A zip is made next to the folder, where it may not be kept.
 
 ## If something looks wrong
 
@@ -112,9 +124,9 @@ You got such a zip? Unpack it and open START-HERE.txt in it. To return your copy
 - Scan it with your antivirus before you open it in an AI app.
 - When you type "hello", the terms come with a short check of the folder and a list code. Compare that code with the page where the template came from.
 - Is it a copy that was made for you? Its name ends with copy-1, copy-2 and so on, with your name. COPIED-FROM.md says who made it and where to start. Did you work on this project before? It also says what the others did since.
-- Did the person before you wrap up their chat? That means "I stop for now". You are asked nothing: you hear in one line where they stopped, and you get your own numbered copy to work in.
+- Did the person before you wrap up their chat? Then you are asked nothing: you hear where they stopped, and get your own numbered copy.
 - Your own project, on another computer? Agree with the same name as before, and go on in the same folder.
-- Did the person before you leave their chat open? That is normal when work goes back and forth. Your AI tells you first what they worked on last and what their notes say comes next. Best ask them. Then you choose: type "go on, ask later", "close as done" or "close as not finished". Each gives you your own numbered copy to work in.
+- Did the person before you leave their chat open? That is normal when work goes back and forth. Your AI tells you first what they worked on last and what comes next. Best ask them. Then you choose: type "go on, ask later", "close as done" or "close as not finished". Each gives you your own numbered copy to work in.
 - Is the folder a Git repository? Then it is passed on without a second folder. Git keeps its earlier states, and COPIED-FROM.md counts the copies. You commit and push, and the next person opens the repository.
 - Several folders of one project? The one with the highest number is the current one.
 

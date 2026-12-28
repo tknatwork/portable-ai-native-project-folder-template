@@ -14,10 +14,10 @@ Leave out what the person has already told you. Are others working on it? Ask on
 
 ## 2. Fill in the files yourself, and save them
 Do not show whole files, and do not ask for a second yes. The person can change any line later.
-- my-project/PROJECT.md. Name: the one in the file. Is {{PROJECT_NAME}} still there? Then the folder has the template's name: take a short name from answer 1, and say it. Kind of work: from answer 1, then read only that part of .template/setup/kinds.md. Goal: answer 1. Done means: answer 2. Owner and lead: the person. One row for each person. No others? Take out the empty row. Can open and edit: "All files" for the owner, "agreed when their part is made" for others. Keep out: "passwords, contracts, personal data, costs and margins", and what the person adds. Look and words: "none yet" on every line that the person said nothing about. Next check: in one month.
+- my-project/PROJECT.md. Name: the one in the file. Is {{PROJECT_NAME}} still there? Then the folder has the template's name: take a short name from answer 1, and say it. Kind of work: from answer 1, then read only that part of .agents/setup/kinds.md. Goal: answer 1. Done means: answer 2. Owner and lead: the person. One row for each person. No others? Take out the empty row. Can open and edit: "All files" for the owner, "agreed when their part is made" for others. Keep out: "passwords, contracts, personal data, costs and margins", and what the person adds. Look and words: "none yet" on every line that the person said nothing about. Next check: in one month.
 - my-project/SUMMARY.md. Last refreshed: now. Status: one sentence. Out of date after: in two weeks. Next: the first step.
 - my-project/history/lessons.md. Keeper: the person.
-- my-project/work/: make no folder yet. Make the first one when its work starts, as a copy of .template/blank-piece, and say so in one sentence.
+- my-project/work/: make no folder yet. Make the first one when its work starts, as a copy of .agents/blank-piece, and say so in one sentence.
 No update for the setup: PROJECT.md and SUMMARY.md already say it.
 An answer does not fit its question? Do not copy it as it is. Write what the person means, and say how you understood it.
 Then check that no {{ is left in my-project/PROJECT.md, my-project/SUMMARY.md and my-project/history/lessons.md.
