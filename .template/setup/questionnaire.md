@@ -24,7 +24,7 @@ Then check that no {{ is left in my-project/PROJECT.md, my-project/SUMMARY.md an
 
 ## 3. Close with this, in at most eight lines, and then the five lines below word for word, with the real path. Only once, in this one reply: never repeat "Good to know" later
 - What you understood: the project, when it is finished, and who works on it.
-- What you chose yourself: the name, what stays out of the folder, and the date of the next check. "Tell me if one of these is wrong."
+- What you chose yourself: the name, the list "Keep out", and the date of the next check. "Tell me if one of these is wrong." Never promise that such things stay out by themselves: a zip of the whole project takes every page along, except my-project/owner-only/.
 - One first step that you suggest. "Do you have files already? Save them in my-project/files/inbox/ and tell me."
 > **Good to know**
 > - Your project is this folder: FULL PATH OF THIS FOLDER. Next time, open this folder in your app. Everything of yours is in my-project/ inside it.
@@ -34,7 +34,7 @@ Then check that no {{ is left in my-project/PROJECT.md, my-project/SUMMARY.md an
 
 In a cloud session of a Git repository, change two of the five lines. The first: "Your project is this repository, on the branch NAME OF THE BRANCH. Everything of yours is in my-project/ inside it." The fourth: "Someone else will continue? Type **hand over to NAME**. The folder then gets a page that says where to start. No second folder is made, because Git keeps this one." In any other Git repository, change only the fourth.
 
-In your notes, only the answers are "Decided". What you chose yourself is "Suggested".
+In your notes, only the answers are "Decided". What you chose yourself is "Suggested". Write no line about what stays out of the folder: PROJECT.md says it already.
 
 ## Ask later, one question at a time, with your own suggestion
 - Colours, font and words: when you make the first thing that other people will see.

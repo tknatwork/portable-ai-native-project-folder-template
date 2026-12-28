@@ -31,7 +31,7 @@ Do you use GitHub? [Make your own private copy](https://github.com/new?template_
 
 ## What you need
 
-- A Mac or Linux computer, and an AI app that can open a folder on it. Windows has not been tried with this version yet. In a browser chat it works only by hand.
+- A Mac, Windows or Linux computer, and an AI app that can open a folder on it. Windows was tried on one Windows 11 computer. In a browser chat it works only by hand.
 - For notes that save themselves: Node, a free program from nodejs.org. Take the version marked LTS (18 or newer works). If it is missing, your AI says so and offers to install it.
 - No coding, and no account or payment for the template. Your AI app may need its own account or plan.
 
@@ -77,7 +77,7 @@ Type: pack my project. You choose who the zip is for:
 - Invited: it asks for a name on your list. A friendly reminder, not a lock.
 - Private: it opens only on the computers of the people you choose. Nobody types a password. Each of them first sends you a small file. This lock is new, and no security expert has checked it yet, so do not use it for real secrets. It needs Node 24.7 or newer.
 
-You see what goes in, and only your yes makes the zip. You send it yourself. Your folder my-project/owner-only/ stays out. Change your list with: add member NAME, or remove member NAME.
+You see what goes in, and only your yes makes the zip. You send it yourself. Your folder my-project/owner-only/ stays out. Hidden folders of other programs, like .remember or .gcc, stay out too, because they can hold what was said in your chats. To take one along, add its name to the line, like "pack my project, public, with .gcc". Change your list with: add member NAME, or remove member NAME.
 
 You got such a zip? Unpack it and open START-HERE.txt in it. To return your copy later, type: send it back
 
@@ -95,6 +95,7 @@ You got such a zip? Unpack it and open START-HERE.txt in it. To return your copy
 - ChatGPT desktop app, Antigravity, Cursor, Copilot, OpenCode, Hermes and other apps that can open a folder: open this folder as the project or workspace. The AI reads AGENTS.md and saves the notes itself. In Antigravity: New Conversation, "No Project", "New Project", "Add Folder". The app may ask before the AI runs the script. Decide for yourself.
 - A local model, for example with Ollama: it runs inside one of the apps above. Small models follow the rules less well, so look at my-project/history/sessions/ after your first message.
 - A chat in the browser: attach AGENTS.md and the three pages at the top of my-project/. Ask for "Project notes" at the end of each answer, and save them as a text file in my-project/files/inbox/.
+- Windows: works as on a Mac.
 - Linux: everything works as on a Mac. In a terminal, unpack a zip into a folder of its own: unzip NAME.zip -d NAME
 - A cloud session or a container, for example a Git repository opened in Claude Code on the web: the repository itself is your project, and each new session asks who is typing. Each session works on its own branch. So after your yes, the AI first looks whether the project was already started on another branch, and the closing lines name the branch that holds your work. In Claude Code on the web the AI commits and pushes the notes after its reply. The script runs by itself only in a session with exactly one repository. A zip is made next to the folder, where it may not be kept.
 
