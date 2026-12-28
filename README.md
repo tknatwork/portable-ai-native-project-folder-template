@@ -4,7 +4,9 @@ One folder for one project. Your AI app works in it and keeps short notes there.
 
 **[Download the folder (zip)](https://github.com/tknatwork/portable-ai-native-project-folder-template/releases/latest/download/portable-ai-native-project-folder.zip)** · [Full guide](https://github.com/tknatwork/portable-ai-native-project-folder-template/wiki) · [Feedback form](https://tally.so/r/peVNzE)
 
-**You need:** a Mac or Linux computer, and an AI app that can open a folder, such as Claude or ChatGPT. No coding. Some parts use Node, a free program: if it is missing, your AI offers to install it. Windows has not been tried with this version yet.
+![Animation with digital 3D clay models. Files move to the next person, but the reasons get lost. One folder keeps both, and the next person carries on.](https://github.com/user-attachments/assets/7103e161-d81c-48f9-a08d-0a87b9dd2fd4)
+
+**You need:** a Mac, Windows or Linux computer, and an AI app that can open a folder, such as Claude or ChatGPT. No coding. Some parts use Node, a free program: if it is missing, your AI offers to install it. Windows was tried on one Windows 11 computer.
 
 ## Start in three steps
 

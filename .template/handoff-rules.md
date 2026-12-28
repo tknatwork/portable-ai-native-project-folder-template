@@ -19,7 +19,7 @@ HANDOFF.md answers: What is this, and is it approved? What is it for? What do I 
 
 3. Last check
 - The person types "notes checked" once more. The script shows "Ready to hand over", or what is still missing. No answer from the script? The AI runs `node .template/helper.cjs check`. Change nothing after that, or do this step again.
-- .env files, .git, node_modules and .claude/settings.local.json stay on your computer. Take them out of the copy you send. Everything else travels, also AGENTS.md and the hidden folders .template, .claude, .codex and .gemini. A zip made by hand can miss hidden folders, so look inside it.
+- .env files, .git, node_modules, .claude/settings.local.json and hidden folders of other programs, like .remember or .gcc, stay on your computer. Take them out of the copy you send. Everything else travels, also AGENTS.md and the hidden folders .template, .claude, .codex and .gemini. A zip made by hand can miss hidden folders, so look inside it.
 - The receiver runs the same check, and returns a handoff that is not ready.
 - Did this person say no to the notes? Then their approved update takes the place of the record. The check only names the files. Read the update, and ask the person what it leaves out.
 

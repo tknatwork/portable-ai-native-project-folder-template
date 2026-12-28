@@ -1,4 +1,4 @@
-// Project script, version 2.5.2. Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com. MIT licence, see LICENSE.md.
+// Project script, version 2.5.3. Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com. MIT licence, see LICENSE.md.
 // It is started by helper.cjs, which is next to it and first checks that Node is new enough (18 or newer).
 // What it does: asks for your agreement, saves short notes with the date and time, sorts files, tidies the folder, and checks it before a handoff.
 // What it never does: use the internet, start another program, delete your files, or touch anything outside this folder.
@@ -12,16 +12,20 @@
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 let ROOT = path.resolve(__dirname, '..'); // only "upgrade" and "part" change it, to finish the new folder that they made
 const at = (...p) => path.join(ROOT, ...p);
-const read = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
+const LF = t => t.replace(/\r\n/g, '\n'), read = f => { try { return LF(fs.readFileSync(f, 'utf8')); } catch { return ''; } }; // Git on Windows and some editors end a line with two characters. Here every line ends the same way
 const list = d => { try { return fs.readdirSync(at(d)).filter(n => !n.startsWith('.')); } catch { return []; } };
 const code = t => crypto.createHash('sha256').update(t).digest('hex');
-const now = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+let clock = 0; const now = () => { const d = clock ? new Date(clock) : new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
 const clean = t => t.normalize('NFC').replace(/[\s<>:"/\\|?*\x00-\x1f]+/g, '-').replace(/^[.-]+|[.-]+$/g, '');
-const real = f => { try { return fs.realpathSync(f); } catch { return path.dirname(f) === f ? f : path.join(real(path.dirname(f)), path.basename(f)); } };
+const real = f => { try { return (/~\d/.test(f) ? fs.realpathSync.native : fs.realpathSync)(f); } catch { return path.dirname(f) === f ? f : path.join(real(path.dirname(f)), path.basename(f)); } };
 const BLANK = /^(project-template|portable-ai-native-project-folder)/i; // the names that the blank original comes with: the zip, the download from the Git site
 const isTemplate = () => BLANK.test(path.basename(ROOT)) && !fs.existsSync(path.join(ROOT, '.git')) && !fs.existsSync(path.join(ROOT, '.template', 'state', 'agreed.txt')); // the blank original. A Git repository is a project as it is: a copy next to it would be outside the repository
 const MINE = 'my-project', TPL = '.template', STATE = '.template/state', WORK = 'my-project/work', FILES = 'my-project/files', INBOX = 'my-project/files/inbox', UPDATES = 'my-project/updates', PIECES = 'my-project/history/pieces';
-const put = (file, text, add) => { fs.mkdirSync(path.dirname(file), { recursive: true }); (add ? fs.appendFileSync : fs.writeFileSync)(file, text); };
+// Another program may hold a file for a moment, mostly on Windows: a virus scanner, Word, OneDrive. Nothing can write, move or read it then. So such a step is tried again for up to 5 seconds, and for all steps of one run together no longer than 15, because the app stops this script after 30
+const HELD = e => !!e && (e.code === 'EBUSY' || process.platform === 'win32' && /^(EPERM|EACCES)$/.test(e.code)), STARTED = Date.now();
+const calm = (step, most = 5000) => { for (const from = Date.now(); ; ) try { return step(); } catch (e) { if (!HELD(e) || Date.now() - from > most || Date.now() - STARTED > 15000) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200); } };
+const heldBy = e => `Another program is using a file of this project at the moment${e.path ? `: ${path.relative(ROOT, e.path).split(path.sep).join('/')}` : ''}. Close that program, or wait a moment.`;
+const put = (file, text, add) => { fs.mkdirSync(path.dirname(file), { recursive: true }); calm(() => (add ? fs.appendFileSync : fs.writeFileSync)(file, text)); };
 const some = (a, n) => a.slice(0, n).join(', ') + (a.length > n ? ` and ${a.length - n} more` : '');
 // Notes travel with the folder, and a file's name can give away what the file is about. So files in the owner's own folder are never named in a note or to another person
 const quiet = l => { const o = l.filter(f => /^my-project\/owner-only\//.test(f)); return o.length ? [...l.filter(f => !o.includes(f)), o.length > 1 ? `${o.length} files in my-project/owner-only` : 'a file in my-project/owner-only'] : l; };
@@ -88,21 +92,23 @@ function walk(dir = '', out = [], root = ROOT) {
   return out;
 }
 const SEEN = at(STATE, 'seen.txt');
-const tracked = f => !/^\.template\/|^my-project\/(history\/(sessions|older|pieces)|files\/(inbox|left-out))\/|^my-project\/(README\.md|files\/INDEX(-earlier-\d+)?\.md)$|^PASSED-ON\.md$|(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\.gitkeep|~\$[^/]*)$/.test(f);
+let foreign1; const foreign = f => { try { return (foreign1 = foreign1 || S().foreign)(f); } catch { return ''; } }; // the hidden folder of another program that this file belongs to, like .remember or .gcc. Such a program writes there by itself all the time, so no note is asked for it
+const together = a => { const o = a.filter(foreign); return o.length ? [...S().grouped(o), ...a.filter(f => !foreign(f))] : a; }; // ".gcc (12 files)" instead of twelve names
+const tracked = f => !/^\.template\/|^my-project\/(history\/(sessions|older|pieces)|files\/(inbox|left-out))\/|^my-project\/(README\.md|files\/INDEX(-earlier-\d+)?\.md)$|^PASSED-ON\.md$|(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\.gitkeep|~\$[^/]*)$/.test(f) && (!foreign(f) || STEERS.test(f) && !/(^|\/)\.(claude|codex|gemini)\//i.test(f) && (!/(^|\/)\.(cursor|windsurf)\//i.test(f) || /\/(rules|commands|skills|agents|hooks)\/|\.(mdc|json)$/i.test(f)));
 function mark(file, old) { // the code of one file. Unchanged size and time: the old code is used, so large projects stay fast
   try {
     const s = fs.lstatSync(file), time = Math.floor(s.mtimeMs); if (old && old.size === s.size && old.time === time) return old;
     let text; if (s.isSymbolicLink()) text = fs.readlinkSync(file); else if (s.size < 2e7) text = fs.readFileSync(file, 'latin1').replace(/\r/g, '');
     else { const f = fs.openSync(file), b = Buffer.alloc(1e6); fs.readSync(f, b, 0, 1e6, s.size - 1e6); fs.closeSync(f); text = s.size + b.toString('latin1'); }
     return { code: code(text).slice(0, 16), size: s.size, time };
-  } catch { return { code: 'unreadable', size: 0, time: 0 }; }
+  } catch (e) { return old && HELD(e) ? old : { code: 'unreadable', size: 0, time: 0 }; }
 }
 function seen() { const t = read(SEEN); return t ? new Map([...t.matchAll(/^([0-9a-z]+) (\d+) (\d+) (.+)$/gm)].map(m => [m[4], { code: m[1], size: +m[2], time: +m[3] }])) : null; }
 const snapshot = (old, root = ROOT) => new Map(walk('', [], root).filter(tracked).map(f => [f, mark(path.join(root, f), old && old.get(f))]));
-function remember(map, file = SEEN) { const t = file + '.' + process.pid; put(t, '# The files in this folder that a session record already mentions. Written by the script.\n' + [...map].map(([f, m]) => `${m.code} ${m.size} ${m.time} ${f}\n`).join('')); fs.renameSync(t, file); }
+function remember(map, file = SEEN) { const t = file + '.' + process.pid; try { put(t, '# The files in this folder that a session record already mentions. Written by the script.\n' + [...map].map(([f, m]) => `${m.code} ${m.size} ${m.time} ${f}\n`).join('')); calm(() => fs.renameSync(t, file)); } catch (e) { try { fs.rmSync(t, { force: true }); } catch {} if (!HELD(e)) throw e; } } // the old list stays then, and the same files are only named once more
 function changes() { // what differs from the list, and the new list
   const old = seen(), map = snapshot(old); if (!old) return { files: [], map, first: true };
-  return { map, files: [...[...map].filter(([f, m]) => !old.has(f) || old.get(f).code !== m.code).map(([f]) => f), ...[...old.keys()].filter(f => !map.has(f)).map(f => f + ' (gone)')] };
+  return { map, files: [...[...map].filter(([f, m]) => !old.has(f) || old.get(f).code !== m.code).map(([f]) => f), ...[...old.keys()].filter(f => !map.has(f) && tracked(f)).map(f => f + ' (gone)')] };
 }
 
 // ---------- Look over the folder. This says what was checked. It is not a virus scan.
@@ -130,7 +136,7 @@ function look(most = 1000) {
     const o = !text.includes('\0') && !/\.template\/helper\.cjs$/.test(f) && text.match(ORDERS); if (o) orders.push(`${f} ("${o[0].trim().slice(0, 60)}")`);
   }
   const steers = extra.filter(f => STEERS.test(f)), hooks = left.filter(d => /(^|\/)\.git$/.test(d)).flatMap(d => list(d + '/hooks').filter(n => !n.endsWith('.sample')).map(n => `${d}/hooks/${n}`));
-  const runs = [...extra.filter(f => RUNS.test(f)), ...hooks], hidden = extra.filter(f => /(^|\/)\./.test(f) && !steers.includes(f) && !HARMLESS.test(f) && !keys.includes(f)), source = extra.filter(f => SOURCE.test(f));
+  const runs = [...extra.filter(f => RUNS.test(f)), ...hooks], others1 = extra.filter(f => !steers.includes(f) && foreign(f)), hidden = extra.filter(f => /(^|\/)\./.test(f) && !foreign(f) && !steers.includes(f) && !HARMLESS.test(f) && !keys.includes(f)), source = extra.filter(f => SOURCE.test(f));
   const found = [['Files that tell an AI app how to behave or what it may do', steers], ['Programs and scripts that can run', runs], ['Links that lead outside this folder', links], ['Files that may hold passwords or keys', keys],
     ['Text that looks like an order to an AI', orders], ['Hidden files', hidden], ['Template files that were changed', changed], ['Template files that are missing', missing]].filter(([, a]) => a.length);
   const n = found.reduce((s, [, a]) => s + a.length, 0), from = (opened() || sent() || {}).by;
@@ -138,6 +144,7 @@ function look(most = 1000) {
     n ? `- LOOK AT THIS FIRST: ${n} unexpected ${n > 1 ? 'things' : 'thing'}. If you do not know why ${n > 1 ? 'they are' : 'it is'} here, ask the sender before you go on.` : '- Nothing unexpected in these checks',
     ...found.map(([name, a]) => `  - ${name}: ${some(a, most)}`),
     `- Template files compared with the list that came with them: ${must.length - changed.length - missing.length} of ${must.length} match`,
+    ...(others1.length ? [`- Hidden folders of other programs: ${some(S().grouped(others1), 6)}. They can hold what was said in a chat. "pack my project" leaves them out, unless the person names one.`] : []),
     ...(source.length ? [`- Source code: ${source.length} ${source.length > 1 ? 'files' : 'file'} in ${some([...new Set(source.map(f => f.split('/').slice(0, 2).join('/')))], 5)}. Not read for harmful code.`] : []),
     ...(left.length ? [`- NOT looked into: ${some(left, 5)}`] : []), ...(files.some(f => CLOSED_FILE.test(f)) ? [`- NOT read inside: ${files.filter(f => CLOSED_FILE.test(f)).length} documents, slides or sheets`] : []), ...(files.length >= MOST ? [`- STOPPED after ${MOST} files. The rest was not checked.`] : []),
     `- List code: ${code(lines.join('\n')).slice(0, 12)}. ${from ? `You got this folder from ${from}. The code of the original template is on this page: ${S().TEMPLATE_PAGE}` : 'Compare it with the code on the page where you got the template.'}`,
@@ -169,8 +176,9 @@ const setTop = (t, k, v) => { const line = new RegExp(`^(- )?${k}:.*$`, 'm'); re
 const addTo = (t, head, line) => { const i = t.indexOf(`\n## ${head}`), j = t.indexOf('\n\n', i); return i < 0 ? `${body(t)}\n- ${line}\n` : t.slice(0, j) + '\n- ' + line + t.slice(j); };
 const people = t => getTop(t, 'Person').split(', then '), own = t => notesOf(t).some(l => !l.includes('[script]')), notesOf = t => (t.split('\n## Notes\n')[1] || '').split('\n## ')[0].split('\n').filter(l => l.startsWith('- '));
 const recordOf = id => { const n = notes().find(n => n.endsWith(`-${code(id).slice(0, 6)}.md`)); // a chat that goes on after its note was moved gets the note back
-  if (n && where(n) !== `${SHORT}/${n}`) { fs.mkdirSync(at(SHORT), { recursive: true }); fs.renameSync(at(where(n)), at(SHORT, n)); older().delete(n); } return n; };
-const load = n => read(at(where(n)));
+  if (n && where(n) !== `${SHORT}/${n}`) { fs.mkdirSync(at(SHORT), { recursive: true }); calm(() => fs.renameSync(at(where(n)), at(SHORT, n))); older().delete(n); } return n; };
+const load = n => { const f = at(where(n)); try { return LF(calm(() => fs.readFileSync(f, 'utf8'))); } catch (e) { if (HELD(e)) throw e; return ''; } }; // a note that cannot be read now is not an empty note
+const free = (n, most) => { const f = at(where(n)); if (fs.existsSync(f)) calm(() => fs.closeSync(fs.openSync(f, 'r+')), most); }; // before anything is filed: can this note be written?
 const earlier = () => everRecord().filter(n => notes().includes(n) && !read(CAME).includes(n)).map(load).filter(t => getTop(t, 'Computer') === computer && getTop(t, 'Terms').endsWith(`(terms ${terms()})`)).pop(); // the last chat on this computer in which the AI reported a yes
 const script = line => `${now()} [script] ${line}`;
 function begin(id, person, app, how) {
@@ -274,6 +282,7 @@ function keep(k, src, piece = 'no piece', why = 'no reason given') {
   if (dir && !inbox) return `NOT KEPT: ${src} is a folder. Move it into ${INBOX}/ first, or zip it`;
   if (!dir && !fs.statSync(file).isFile()) return `NOT KEPT: ${src} is not a file`;
   if (from.startsWith(FILES + '/') && !inbox) return `NOT KEPT AGAIN: ${from} is already filed`;
+  const inUse = `NOT KEPT: ${from} is in use by another program, so it stays where it is. Is it closed? Then write the same line again`; if (!dir) try { calm(() => fs.closeSync(fs.openSync(file, 'r'))); } catch { return inUse; }
   const risky = f => SECRET.test(f) || (fs.statSync(path.join(ROOT, f)).size < 2e6 && read(path.join(ROOT, f)).match(KEYS));
   if (k !== 'leave out' && (dir ? walk(from, []).slice(0, 2000).some(risky) : risky(from))) return `NOT KEPT: ${from} may hold passwords or keys. Move it out of this folder`;
   const ext = dir ? '' : path.extname(from), kind = ext.slice(1).toLowerCase();
@@ -281,14 +290,14 @@ function keep(k, src, piece = 'no piece', why = 'no reason given') {
   const base = clean(path.basename(from, ext)).replace(/^\d{4}-\d\d-\d\d-/, '') || 'file';
   fs.mkdirSync(at(FILES, type), { recursive: true });
   let n = 1, to; do { to = `${FILES}/${type}/${now().slice(0, 10)}-${base}${n > 1 ? '-' + n : ''}${ext}`; n++; } while (fs.existsSync(at(to)) || fs.existsSync(at(to.replace(FILES, AGED)))); // a name is never used twice, also after the older version has moved away
-  if (inbox) fs.renameSync(file, at(to)); else fs.copyFileSync(file, at(to));
+  try { calm(() => inbox ? fs.renameSync(file, at(to)) : fs.copyFileSync(file, at(to))); } catch (e) { if (HELD(e)) return inUse; throw e; }
   return k === 'leave out' ? `${to} | left out of the project | - | ${piece}` : `${to} | from ${from} | ${piece} | ${why}`;
 }
 // ---------- Pages that the script builds from the notes: the list of files, one page for each piece, and "my project so far". Nobody edits them.
 const RECORD = /^my-project\/history\/(sessions|older\/[^/]+)\/[^/]+\.md$/, DATED = /(^|\/)\d{4}-\d\d-\d\d-\d{4}-[^/]*\.md$/, AGED = 'my-project/files/older-versions';
 const nowAt = p => p.replace(/^(files|updates|shared)\//, MINE + '/$1/').replace(/^stages\//, WORK + '/'); // a path in a note that was written before version 2.4
 const spot = f => fs.existsSync(at(f)) ? f : f.startsWith(FILES + '/') && fs.existsSync(at(f.replace(FILES, AGED))) ? f.replace(FILES, AGED) : ''; // a filed file, also after the script moved it to older-versions/
-const save = (file, text) => { if (read(file) !== text) put(file, text); };
+const save = (file, text) => { if (read(file) !== text) try { calm(() => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); }, 600); } catch (e) { if (!HELD(e)) throw e; } }; // a page that somebody has open is built the next time
 // AI apps read short pages fast and well, and some cut long ones off. So no page that the script builds grows past PAGE characters: it keeps the newest part and names the page with the rest.
 // The pages that people and AIs write have limits too. The script does not cut them: it says which one is too long, and the AI shortens it with the person.
 const PAGE = 12000, LIMITS = [[`${MINE}/SUMMARY.md`, 3000], [`${MINE}/PROJECT.md`, 8000], [`${MINE}/history/lessons.md`, 8000]], clip = (t, n = 300) => t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t;
@@ -485,9 +494,10 @@ function ready() {
   // Someone said no to the notes: their approved update takes the place of a note, and the files are only named.
   const without = declined(), covered = without && files.some(f => /^my-project\/updates\/[^/]+\.md$/.test(f) && /^\W*Status:\W*approved/im.test(read(at(f)))), paused = records.some(f => /^off/.test(getTop(read(at(f)), 'Automatic notes')));
   if (!covered) add('Changed, and no session note says so. ' + (without ? `Notes are off in this copy, so write what changed in an update in ${UPDATES}/ and approve it` : paused ? 'Type "notes on", so that the script writes them down, then "notes checked"' : 'Tell your AI what changed and why, so that it gets into the notes'), files);
+  if (waitingNotes().length) bad.push(`Not in the notes yet: ${stillWaits(waitingNotes())}, because another program held the file. Close that program and type any message, then they go in`);
   add('Updates that nobody has approved yet', drafts(), YES);
   add(`Not sorted yet in ${INBOX}/`, waiting(), SORT);
-  add('May hold passwords or keys. Take them out, or out of the copy you send', l.keys);
+  add('May hold passwords or keys. Take them out, or out of the copy you send', GIT ? l.keys : l.keys.filter(f => !foreign(f)));
   add('Template files changed or missing', [...l.changed, ...l.missing]);
   add('Blanks left to fill in', all.filter(f => /^my-project\/(PROJECT|SUMMARY)\.md$|^PART\.md$|^my-project\/history\/lessons\.md$|^my-project\/work\/[^/]+\/CONTEXT\.md$/.test(f) && read(at(f)).includes('{{')));
   see.unshift(...l.unusual, ...all.filter(f => /^my-project\/updates\/[^/]+\.md$/.test(f) && !/\/\d{4}-\d\d-\d\d-\d{4}-/.test(f)).map(f => f + ' (no date and time in its name)'));
@@ -537,7 +547,7 @@ ${onBranch()}A new chat, another AI app or another computer can go on from it. T
 Will someone else continue? Type:  hand over to NAME\n${GIT ? 'The folder then gets a page that says where to start. No second folder is made, because Git keeps this one as it is now.' : 'That person gets a full copy in a new folder, with a page that says where to start. This folder stays as it is.'}${thanks()}`; };
 function copyTo(to, leave) { // copies this folder to a new one next to it. Never over something that exists
   const out = []; if (fs.existsSync(to)) throw new Error(`${to} already exists`);
-  for (const f of walk()) { if (leave.test(f) || fs.lstatSync(at(f)).isSymbolicLink()) { out.push(f); continue; } fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true }); fs.copyFileSync(at(f), path.join(to, f), fs.constants.COPYFILE_EXCL); }
+  for (const f of walk()) { if (leave.test(f) || fs.lstatSync(at(f)).isSymbolicLink()) { out.push(f); continue; } fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true }); calm(() => fs.copyFileSync(at(f), path.join(to, f), fs.constants.COPYFILE_EXCL)); }
   return out;
 }
 function fill(who) { const p = at(MINE, 'PROJECT.md'), t = read(p), n = path.basename(ROOT), l = at(MINE, 'history', 'lessons.md'), k = read(l); if (/\{\{(PROJECT_NAME|OWNER)\}\}/.test(t)) fs.writeFileSync(p, (BLANK.test(n) ? t : t.replaceAll('{{PROJECT_NAME}}', () => n)).replaceAll('{{OWNER}}', () => who)); if (t.includes('{{OWNER}}') && k.includes('Keeper: {{LEAD}}')) fs.writeFileSync(l, k.replace('Keeper: {{LEAD}}', () => `Keeper: ${who}`)); } // a folder that the person renamed: its name is the project's name. A Git clone that still has the template's name: the AI asks for the name
@@ -568,8 +578,8 @@ function nextCopy(by, next, record, leave, why, more, o) { const here = GIT; // 
   const when = x => ([...load(x).matchAll(/^- ([\d-]{10} [\d:]{5}) (?!\[script\])/gm)].pop() || [])[1] || getTop(load(x), 'Started').slice(0, 16), mine = x => people(load(x)).some(q => same(q, by)) === (by !== next) ? 1 : 0; // the newest note first. In the same minute: the one of the person who hands over, or for someone who goes on, the one of the others
   const recent = notes().map(x => [x, when(x), mine(x)]).sort((a, b) => a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : b[2] - a[2] || (a[0] < b[0] ? 1 : -1)).map(x => x[0]);
   const last = [...(record ? [record] : []), ...recent].find(real) || record || recent[0], t = last ? load(last) : '', piece = named(getTop(t, 'Piece')) === 'general' ? '' : getTop(t, 'Piece').trim(), stage = `${WORK}/${piece}/CONTEXT.md`;
-  const kept = here ? walk().filter(f => leave.test(f) && !/^\.template\/|^(COPIED-FROM|PASSED-ON)\.md$|(^|\/)(\.DS_Store|Thumbs\.db|settings\.local\.json)$/.test(f)) : []; // what a copy would leave out stays in a repository
-  const out = here || o ? [] : [...copyTo(to, leave).filter(f => !/^\.template\/|^COPIED-FROM|^START-HERE|\.DS_Store$|Thumbs\.db$/.test(f)), ...skipped], line = (k, v) => v && !v.includes('{{') ? `- ${k}: ${v}\n` : '';
+  const kept = here ? together(walk().filter(f => leave.test(f) && !/^\.template\/|^(COPIED-FROM|PASSED-ON)\.md$|(^|\/)(\.DS_Store|Thumbs\.db|settings\.local\.json)$/.test(f))) : []; // what a copy would leave out stays in a repository
+  const out = here || o ? [] : [...together(copyTo(to, leave).filter(f => !/^\.template\/|^COPIED-FROM|^START-HERE|\.DS_Store$|Thumbs\.db$/.test(f))), ...skipped], line = (k, v) => v && !v.includes('{{') ? `- ${k}: ${v}\n` : '';
   const chain = (was.split('\n## The chain so far\n')[1] || `- Original: ${was ? getTop(was, 'Copied from') : src}${!was && first ? `, started by ${people(load(first))[0]}` : ''}\n${was ? `- Copy ${n - 1}: ${src}, made by ${getTop(was, 'Made by')} for ${getTop(was, 'Made for')} on ${getTop(was, 'Made on')}\n` : ''}`).split('\n## ')[0].trimEnd() + (here ? `\n- Copy ${n}: this same folder, ${day}${sha ? `, after commit ${sha}` : ''}: ${by === next ? `${by} went on` : `passed on by ${by} to ${next}`}${why ? ` (${why})` : ''}\n` : `\n- Copy ${n}: ${dir}, made by ${by} for ${next} on ${day}${why ? ` (${why})` : ''}\n`);
   fs.writeFileSync(path.join(to, FROM), `# This folder ${here ? 'was passed on: it counts as' : 'is'} copy ${n}\nCopy number: ${n}\nCopied from: ${src}\nMade by: ${by}\nMade for: ${next}\nMade on: ${day}\n${here ? `Same folder: yes${GIT ? `, a Git repository${sha ? `. Its last commit before this: ${sha}` : ''}` : ''}\n` : ''}${why ? `How: ${why}\n` : ''}${more ? `${more}\n` : ''}${here ? `No second folder was made${GIT ? ', because this folder is a Git repository: Git keeps every earlier state of it, so nothing is lost' : ': the folder went on as it was'}. The number counts through how many hands the project has gone.` : 'The folder it was copied from was not changed. It stays as history, and this copy is the current one. The copy with the highest number is always the one to work in. Did two people get a copy of the same folder? Then the owner brings the work together with the merge command.'}\n\n## Where to start\n${line('Project', title)}${line('Goal', getTop(read(at(MINE, 'PROJECT.md')), 'Goal'))}${line('Where it stands', getTop(read(at(MINE, 'SUMMARY.md')), 'Status'))}${line('Last piece of work', piece)}${line('Next step', inWords(st, 'Next step', 8, 300, piece || 'general'))}${line('Not known yet', inWords(st, 'Not known', 8, 300, piece || 'general'))}${line('Read first', [`${MINE}/PROJECT.md`, `${MINE}/SUMMARY.md`, ...(fs.existsSync(at(stage)) ? [stage] : []), ...(piece && fs.existsSync(at(PIECES, pageOf(piece))) ? [`${PIECES}/${pageOf(piece)}`] : []), ...(last && t.length <= 6000 ? [where(last)] : [])].join(', '))}${line('Kept out', heldBack(next))}${since(next)}\n## The chain so far\n${chain}\n## Not in this copy\n${out.length ? out.slice(0, 40).map(f => `- ${f}\n`).join('') + (out.length > 40 ? `- and ${out.length - 40} more\n` : '') : `- ${here ? 'Nothing was taken out: this is the same folder' : heldBack(next) || 'The script left no file out'}. Something that was never saved in this folder is not in it either.\n`}`);
   put(path.join(to, STATE, 'came-with.txt'), '# The session notes that came with this copy. The next person is asked for their own yes.\n' + [...new Set([...everRecord(), ...notes()])].map(r => (cameBy.find(l => l.startsWith(`${r} | `)) || r) + '\n').join(''));
@@ -581,9 +591,10 @@ const HERE = String.raw`^\.template\/state\/((agreed|came-with)\.txt|(shown|ques
 function handOver(next, record) { // a full copy for the next person. Only after the check says that the folder is ready
   const by = people(load(record)).at(-1);
   write(record, addTo(setTop(load(record), 'Hand over to', `${next}, copy made ${now()}`), 'Notes', script(`A full copy was made for ${next}`)));
-  const { to, n, out, kept, sha } = nextCopy(by, next, record, new RegExp(`${HERE}|^my-project\\/owner-only\\/held-back\\.md$|^my-project\\/files\\/(inbox|left-out)\\/(?!\\.gitkeep)`));
+  const leave = new RegExp(`${HERE}|^my-project\\/owner-only\\/held-back\\.md$|^my-project\\/files\\/(inbox|left-out)\\/(?!\\.gitkeep)`), dots = walk().some(f => foreign(f) && !leave.test(f)); // hidden folders of other programs can hold what was said in this person's chats
+  const { to, n, out, kept, sha } = nextCopy(by, next, record, { test: f => leave.test(f) || !!foreign(f) });
   if (GIT) return `This folder is ready for ${next}. It counts as copy ${n} now.\nNo second folder was made, because this folder is a Git repository: Git keeps it as it was${sha ? ` (commit ${sha})` : ''}. COPIED-FROM.md says where ${next} starts.\nAsk your AI to commit and push now. Then ${next} opens the repository in an AI app and types:  hello${onBranch() && `\n${onBranch().trim()}`}${kept.length ? `\nMind this: ${next} gets the whole repository, also what a copy would leave out: ${some(kept, 10)}` : ''}${thanks()}`;
-  return `Copy ${n} for ${next} is ready: ${to}\nIt has everything ${next} needs to go on, and COPIED-FROM.md says where to start. Send that whole folder, for example as a zip. ${next} opens it in an AI app and types:  hello\nThis folder was not changed. It stays as history: the copy with the highest number is the current one.${beside('copy')}${out.length ? `\nNot in the copy: ${some(out, 10)}` : ''}${thanks()}`;
+  return `Copy ${n} for ${next} is ready: ${to}\nIt has everything ${next} needs to go on, and COPIED-FROM.md says where to start. Send that whole folder, for example as a zip. ${next} opens it in an AI app and types:  hello\nThis folder was not changed. It stays as history: the copy with the highest number is the current one.${beside('copy')}${out.length ? `\nNot in the copy: ${some(out, 10)}${dots ? `. Hidden folders of other programs stay here, because they can hold what was said in your chats. Should ${next} have one of them? Then copy it into the new folder yourself.` : ''}` : ''}${thanks()}`;
 }
 const pending = t => { const v = getTop(t, 'Hand over to'); return /, copy made /.test(v) ? '' : v; };
 
@@ -816,12 +827,12 @@ const on = {
   },
   guard(d, app) { // Stops the AI from changing notes, filed originals and template files. It reads plain commands only.
     const i = d.tool_input || {}, a = agreement(), cmd = String(i.command || ''), patch = [...cmd.matchAll(/^\*\*\* (?:Add|Update|Delete) File: (.+)$/gm)].map(m => m[1]), cwd = d.cwd || ROOT;
-    const names = [i.file_path, i.notebook_path, i.path, i.pattern, i.glob, ...patch].filter(Boolean).map(f => `${f} ${path.resolve(cwd, String(f))}`).join('\n'), touches = (cmd + names).toLowerCase().split(KEYS_AT).length - 1;
+    const names = [i.file_path, i.notebook_path, i.path, i.pattern, i.glob, ...patch].filter(Boolean).map(f => `${f} ${path.resolve(cwd, String(f))}`).join('\n'), touches = (cmd + names).toLowerCase().replace(/\bai-nat~\d+/g, KEYS_AT).split(KEYS_AT).length - 1; // AI-NAT~1 is the short name that Windows gives this folder
     if (touches && !(touches === 1 && !names && OPENER.test(cmd))) return deny(app, `The folder ${KEYS_AT} holds the private key of this computer. No AI app opens, copies, changes or deletes anything in it. The person can do that themselves. Only this command may use it, to open a locked zip that the person got: node "$HOME/${KEYS_AT}/open.cjs" open FOLDER`);
     if (/helper\.cjs["']?\s+(share|pack)\b|(share|open)\.cjs["']?\s+(key|number|pack|members|add|remove)\b/.test(cmd)) return deny(app, 'Only the person can do this, by typing the words in the chat. The script then does it by itself. Tell them which words to type: .template/SHARING.md');
     let why = /helper\.cjs["']?\s+(start|prompt|guard|stop|end|save|copy)\b/.test(cmd) ? (a && a.choice === 'yes' ? 'The script already saves your notes. Put them in a Project notes block.' : 'Only the person can turn the notes on.') : '';
     if (!why && (!a || a.choice !== 'yes')) return {};
-    const touched = [...[i.file_path, i.notebook_path, ...patch].filter(Boolean).map(f => ['write', path.resolve(cwd, f)]), ...(patch.length ? [] : plain(cmd, cwd))];
+    const touched = [...[i.file_path, i.notebook_path, ...patch].filter(Boolean).map(f => ['write', place(cwd, f)]), ...(patch.length ? [] : plain(cmd, cwd, /powershell|pwsh/i.test(d.tool_name) || process.platform === 'win32' && !/bash/i.test(d.tool_name)))]; // on Windows, Codex and Gemini run their commands in PowerShell
     for (const [how, file, to] of touched) why = why || refuse(how, file, to);
     const bk = back(), inMain = f => { const r = bk.main && path.relative(real(bk.main), real(f)); return !!r && !r.startsWith('..') && !path.isAbsolute(r); }; if (bk && (/helper\.cjs["']?\s+merge\b/.test(cmd) || touched.some(([, f]) => inMain(f)))) return deny(app, bk.ai.trim());
     if (!why) return {};
@@ -831,7 +842,7 @@ const on = {
   stop(d) {
     const a = agreement(), name = recordOf(d.session_id); if (!a || a.choice !== 'yes' || !name) return {};
     if (/^off/.test(getTop(load(name), 'Automatic notes')) || !/ message \d+$/.test(body(load(name)))) return {};
-    const swept = tidy(name, false), t = load(name); // loose files go to the inbox first, so that the AI is asked about them in this same turn
+    free(name); const swept = tidy(name, false), t = load(name); // loose files go to the inbox first, so that the AI is asked about them in this same turn
     const c = changes(), others = busy(name), q = json('question.json'), open1 = q.id === d.session_id && q.t === 'yes' && Date.now() - q.at < 36e5 ? q : null, r = open1 && !open1.late ? { t, found: true, saved: false, told: [], aloud: [] } : takeNotes(t, d.last_assistant_message ?? d.prompt_response, open1), inbox = waiting(), told = (t.match(/Still in the inbox: .*$/gm) || []).join(), fresh = inbox.filter(n => !told.includes(n)); // each waiting file is asked about once
     const UNSAID = at(STATE, 'unsaid.txt'), unsaid = read(UNSAID).split('\n').filter(l => l.startsWith(name + '\t')).map(l => l.slice(name.length + 1)); // a line for the person that could not be shown, because the AI was asked for its notes first
     if (!r.found && ((c.files.length && !others) || fresh.length) && !d.stop_hook_active) { if (swept) put(UNSAID, `${name}\t${swept}\n`, true); return { decision: 'block', reason: `${c.files.length && !others ? 'Files changed in this turn: ' + some(quiet(c.files), 8) + '. ' : ''}${fresh.length ? `Waiting in the inbox: ${some(fresh, 8)}. They are in ${INBOX}/. ` : ''}Reply with only the Project notes block described in .template/HOW-TO.md, with its English heading and labels, or with "Project notes" and "Nothing to keep" under it.` }; }
@@ -853,28 +864,90 @@ const on = {
 };
 
 // ---------- For the guard: which files would a plain command write, move or delete?
-function plain(cmd, cwd) {
-  const quoted = [], out = [], back = s => s.replace(/\u0001(\d+)\u0002/g, (_, n) => quoted[n]), full = f => path.resolve(cwd, back(f).replace(/^~(?=\/|$)/, os.homedir()));
+// One form for a place on Windows. Git Bash writes /c/Users, Cygwin /cygdrive/c/Users, and \\?\C:\Users is a long way to write C:\Users. A dot, a space or a ":stream" at the end still means the same file
+const winPlace = f => f.replace(/^[\\/]{2}[?.][\\/](unc[\\/])?/i, (_, unc) => unc ? '\\\\' : '').replace(/^\/(?:cygdrive\/)?([a-z])(?=\/|$)/i, '$1:').replace(/^[a-z]:$/i, '$&\\').replace(/(?<=[^\\/]{2}):[^\\/]*$/, '').replace(/(?<=[^\\/. ])[. ]+$/, '');
+const onWin = process.platform === 'win32' ? winPlace : f => f, place = (cwd, f) => path.resolve(onWin(String(cwd)), onWin(String(f)));
+// PowerShell names its words: "Set-Content -Path a.md -Value b -Encoding utf8" writes a.md, and "b" and "utf8" are no files. Which names stand before a place, and which stand alone?
+const PARAMS = { path: ['path', 'literalpath', 'lp', 'pspath', 'filepath'], to: ['destination', 'destinationpath', 'newname', 'outfile'], name: ['name'], type: ['itemtype', 'type'], filter: ['filter', 'include'], on: ['force', 'recurse', 'nonewline', 'append', 'noclobber', 'whatif', 'confirm', 'passthru', 'verbose', 'debug', 'container', 'asbytestream', 'usebasicparsing', 'notypeinformation', 'file', 'directory', 'hidden', 'wait', 'rf', 'fr'] };
+const paramKind = n => Object.keys(PARAMS).find(k => PARAMS[k].includes(n)) || Object.keys(PARAMS).find(k => PARAMS[k].some(x => x.startsWith(n))) || 'text';
+function params(rest) {
+  const p = { path: [], to: [], name: [], type: [], filter: [], text: [], free: [], on: '' }; let want = '';
+  for (const x of rest) { const m = x.match(/^-([a-z]+)(?::(.*))?$/i); if (!m) { p[want || 'free'].push(x); want = ''; continue; }
+    const k = paramKind(m[1].toLowerCase()); want = ''; if (k === 'on') p.on += ` ${m[1].toLowerCase()}`; else if (m[2]) p[k].push(m[2]); else want = k; }
+  return p;
+}
+const ALIAS = { sc: 'set-content', ac: 'add-content', clc: 'clear-content', ni: 'new-item', mi: 'move-item', rni: 'rename-item', cpi: 'copy-item', ri: 'remove-item', gci: 'get-childitem', gi: 'get-item', iwr: 'invoke-webrequest', irm: 'invoke-restmethod', curl: 'invoke-webrequest', wget: 'invoke-webrequest', epcsv: 'export-csv', iex: 'invoke-expression', sl: 'set-location', tee: 'tee-object', cd: 'set-location', chdir: 'set-location', pushd: 'push-location', popd: 'pop-location',
+  rm: 'remove-item', rmdir: 'remove-item', del: 'remove-item', erase: 'remove-item', rd: 'remove-item', mv: 'move-item', move: 'move-item', ren: 'rename-item', cp: 'copy-item', copy: 'copy-item', ls: 'get-childitem', dir: 'get-childitem', '?': 'where-object', where: 'where-object', '%': 'foreach-object', foreach: 'foreach-object' }; // what a short word means in PowerShell. In other shells "ac" or "ni" is something else
+function plain(cmd, start, ps) { // ps: this is PowerShell
+  const quoted = [], groups = [], out = [], vars = new Map([['home', os.homedir()], ['userprofile', os.homedir()], ['claude_project_dir', ROOT], ['gemini_project_dir', ROOT]]), stack = []; let cwd = start, each = null;
+  const keep = s => `\u0001${quoted.push(s) - 1}\u0002`, back = s => s.replace(/\u0001(\d+)\u0002/g, (_, n) => quoted[n]);
+  const value = s => back(s).replace(/\$\(\s*(?:pwd|get-location|\$pwd(?:\.path)?)\s*\)/gi, '$$PWD').replace(/\$\{(\w+)\}/g, '$$$1').replace(/\$(?:env:)?(\w+)(?:\.(?:path|fullname|providerpath)\b)?|%(\w+)%/gi, (all, a, b) => { const n = (a || b).toLowerCase(); return /^(pwd|cd)$/.test(n) ? cwd : vars.has(n) ? vars.get(n) : all; });
+  const full = f => { const s = value(f).replace(/^~(?=[\\/]|$)/, os.homedir()); return place(cwd, ps ? s.replace(/^(microsoft\.powershell\.core\\)?filesystem::/i, '').replace(/\\/g, '/') : s); }; // PowerShell takes both signs, on every system
+  // The places that one word stands for. "a, b" in PowerShell are two. A word that only the running shell knows, like $file, stands for none
+  const places = x => { const g = x.match(/^[@$]*\u0003(\d+)\u0004$/); if (g) { const t = groups[g[1]].text, [v, ...rest] = split(t), l = listed(verbOf(v), rest); return l || (/^[^$]*$/.test(t) && !/\s\S+\s/.test(t) ? t.split(',').flatMap(y => places(y.trim())) : []); }
+    if (/^\$_(\.\w+)?$/.test(x)) return each || []; const all = ps ? x.split(',') : [x]; return all.filter(y => y && value(y) && !/^[$%]|\u0003/.test(value(y))).map(full); };
+  const split = t => t.trim().replace(/^(\s*(sudo|command|time|env|nohup|exec|then|do|else|if|elif|while|until|!|\w+=\S*)\s+)+/, '').replace(ps ? /\s*,\s*/g : /^$/, ',').split(/\s+/);
+  const verbOf = w => { const v = back(w || '').split(/[\\/]/).pop().toLowerCase().replace(/\.exe$/, ''); return ps && Object.hasOwn(ALIAS, v) ? ALIAS[v] : v; };
+  // What a command that lists files hands to the next one: "Get-ChildItem x | Remove-Item", "find x -name y | xargs rm"
+  const listed = (v, rest) => { const inIt = (dirs, names, deep) => Object.assign(dirs.flatMap(d => !names.length ? [path.join(d, '*')] : names.map(n => deep && /(\.(md|txt|json|cjs)|[*?])$/i.test(n) && /[*?]/.test(n) ? path.join(d, '*') : path.join(d, n))), { deep });
+    if (/^get-(childitem|item)$|^resolve-path$/.test(v)) { const p = params(rest), at1 = [...p.path, ...p.free.slice(0, 1)].flatMap(places); return v === 'get-childitem' ? inIt(at1.length ? at1 : [cwd], p.filter.flatMap(f => value(f).split(',')), / r/.test(p.on)) : at1; }
+    if (/^(ls|dir)$/.test(v)) { const a = rest.filter(x => x && !x.startsWith('-')).flatMap(places); return a.length ? inIt(a, [], false) : inIt([cwd], [], false); }
+    if (v === 'find') { const i = rest.findIndex(x => /^-i?name$/.test(x)), a = []; for (const x of rest) { if (/^[-!(\\]/.test(x)) break; a.push(...places(x)); } return i < 0 ? a.length ? a : [cwd] : inIt(a.length ? a : [cwd], [value(rest[i + 1] || '*')], true); }
+    return /^(echo|printf|write-output)$/.test(v) ? rest.filter(x => x && !x.startsWith('-')).flatMap(places) : null; };
   // Where a copy ends up: "cp a/b.txt c/" writes c/b.txt, "cp -r a/. c" writes all over c
-  const lands = (f, to, v) => { const s = back(f); let dir = /[\\/]$/.test(back(to)); try { dir = dir || fs.statSync(full(to)).isDirectory(); } catch {} return !dir || /[*?]|(^|[\\/])\.{1,2}[\\/]?$/.test(s) || (v === 'rsync' && /\/$/.test(s)) ? full(to) : path.join(full(to), path.basename(s)); };
-  const text = cmd.replace(/<<-?\s*['"]?(\w+)['"]?([^\n]*)\n[\s\S]*?\n\s*\1\b/g, '$2').replace(/"[^"]*"|'[^']*'/g, m => `\u0001${quoted.push(m.slice(1, -1)) - 1}\u0002`);
-  for (let part of text.split(/&&|\|\||[;|\n]/)) {
-    part = part.replace(/(^|[^<>=&-])(?:\d|&)?>{1,2}\s*(?!&)([^\s<>]+)/g, (_, b, f) => { out.push(['write', full(f)]); return b; });
-    const [verb, ...rest] = part.trim().replace(/^(\s*(sudo|command|time|\w+=\S*)\s+)+/, '').split(/\s+/), args = rest.filter(x => x && !x.startsWith('-')), has = re => rest.some(x => re.test(x)), v = (verb || '').split('/').pop().toLowerCase();
-    if (/^(cd|pushd|set-location|sl)$/.test(v)) cwd = full(args[0] || '~');
-    else if (/^(rm|rmdir|unlink|shred|truncate|del|erase|rd|ri|remove-item)$/.test(v) || (v === 'find' && has(/^-delete$|^rm$/))) (v === 'find' ? args.slice(0, 1) : args).forEach(f => out.push(['delete', full(f)]));
-    else if (/^(mv|move|move-item|ren|rename-item)$/.test(v)) { const to = full(args.at(-1) || '.'); args.slice(0, -1).forEach(f => { out.push(['delete', full(f), to]); if (path.relative(ROOT, full(f)).startsWith('..')) out.push(['tree', lands(f, args.at(-1), v)]); }); if (args.length) out.push(['write', to, args.slice(0, -1).map(full)]); }
-    else if (/^(cp|copy|copy-item|rsync|install)$/.test(v) && args.length > 1) args.slice(0, -1).forEach(f => out.push([v === 'rsync' || has(/^-(\w*r\w*|a)$|^--(recursive|archive)$/i) || /[*?]/.test(back(f)) ? 'tree' : 'write', lands(f, args.at(-1), v)]));
-    else if (/^(robocopy|xcopy)$/.test(v) && args[1]) out.push(['tree', full(args[1])]);
-    else if (/^(tee|set-content|add-content|out-file|clear-content|touch)$/.test(v)) args.forEach(f => out.push(['write', full(f)]));
+  const lands = (s, to, raw, v) => { let dir = /[\\/]$/.test(raw); try { dir = dir || fs.statSync(to).isDirectory(); } catch {} return !dir || /[*?]|(^|[\\/])\.{1,2}[\\/]?$/.test(s) || (v === 'rsync' && /\/$/.test(s)) ? to : path.join(to, path.basename(s)); };
+  const moves = (from, to, raw) => { for (const f of from) { out.push(['delete', f, to]); if (path.relative(ROOT, f).startsWith('..')) out.push(['tree', lands(f, to, raw, 'mv')]); } out.push(['write', to, from]); };
+  const inner = (t, isPs) => { for (const x of plain(t, cwd, isPs)) out.push(x); };
+  function run(t, src = null) { const bits = t.split(/(&&|\|\||[;|\n]|(?<![<>&])&(?![>&]))/); for (let i = 0; i < bits.length; i += 2) src = step(bits[i], i && bits[i - 1] === '|' ? src : null); }
+  function step(part, src) { // one command. src: what the command before it hands over
+    const set = part.match(ps ? /^\s*(?:\[[\w.]+\]\s*)?\$(\w+)\s*=\s*(.*?)\s*$/ : /^\s*(?:export\s+|local\s+)?(\w+)=(\S*)\s*$/); if (set) { if (/^\S*$/.test(set[2]) && !/\u0003/.test(set[2])) { vars.set(set[1].toLowerCase(), value(set[2])); return null; } part = set[2]; }
+    for (const m of part.matchAll(/\u0003(\d+)\u0004/g)) { const g = groups[m[1]], was = cwd, old = each; each = src || each; run(g.text); each = old; if (!ps && g.round) cwd = was; } // what stands in brackets runs too
+    for (const m of part.matchAll(/\[(?:system\.)?io\.(?:file|directory)\]::(\w+)\u0003(\d+)\u0004/gi)) { const [a = '', b = ''] = groups[m[2]].text.split(',').map(x => x.trim()), one = x => places(x)[0]; // [IO.File]::Delete("a.md")
+      if (/^(delete|move|replace)/i.test(m[1]) && one(a)) out.push(['delete', one(a), one(b) || '']); if (/^(move|copy|replace)/i.test(m[1]) && one(b)) out.push(['write', one(b)]); if (/^(write|append|create|open(write)?$|set)/i.test(m[1]) && one(a)) out.push(['guess', one(a)]); }
+    part = part.replace(/(^|[^<>=&-])(?:\d|&|\*)?>{1,2}\s*(?!&)([^\s<>]+)/g, (_, b, f) => { if (!/^(\$null|nul|\/dev\/\w+)$/i.test(value(f))) places(f).forEach(x => out.push(['write', x])); return b; });
+    let words = split(part), v = verbOf(words[0]), rest = words.slice(1).filter(Boolean); const has = re => rest.some(x => re.test(x));
+    if (v === 'xargs') { while (rest.length && /^(-|\d+$|\{\}$)/.test(rest[0])) rest.shift(); v = verbOf(rest.shift()); rest = rest.filter(x => x !== '{}'); } // "xargs -n 1 rm"
+    if (words.length === 1 && /^\u0001\d+\u0002$/.test(words[0])) return places(words[0]); if (/^\$_?\w*$/.test(words[0]) && words.length === 1) return places(words[0]);
+    const list = listed(v, rest); if (list && v !== 'find') return list;
+    if (/^(where-object|grep|select-string)$/.test(v)) return src && (src.deep ? src : src.map(f => path.basename(f) === '*' ? path.join(path.dirname(f), '?*') : f)); if (/^(foreach-object|select-object|sort-object|sort|head|tail|uniq)$/.test(v)) return src;
+    if (/^(cmd|bash|sh|zsh|dash|powershell|pwsh|eval|invoke-expression)$/.test(v)) { const i = /^(eval|invoke-expression)$/.test(v) ? 0 : rest.findIndex(x => /^([/]c|-\w*c|-c(o(m(m(a(nd?)?)?)?)?)?)$/i.test(x)) + 1, t = rest.slice(i); if ((i || /^(eval|invoke-expression)$/.test(v)) && t.length) inner(back(t.join(' ')), /^(powershell|pwsh|invoke-expression)$/.test(v)); return null; }
+    if (ps || /^[a-z]+-[a-z]+$/.test(v)) { // PowerShell
+      const p = params(ps ? rest : split(`x ${rest.join(' ').replace(/\s*,\s*/g, ',')}`).slice(1)), first = p.path.length ? p.path : p.free.splice(0, 1), at1 = first.flatMap(places), from = at1.length ? at1 : src || [], raw = p.to[0] || p.free[0] || '', to = places(raw)[0];
+      if (/^(set|push)-location$/.test(v)) { if (v[0] === 'p') stack.push(cwd); if (at1[0]) cwd = at1[0]; } else if (v === 'pop-location') cwd = stack.pop() || cwd;
+      else if (v === 'remove-item') [...from, ...p.free.flatMap(places)].forEach(f => out.push(['delete', f]));
+      else if (v === 'clear-content') from.forEach(f => out.push(['write', f]));
+      else if (/^(set-content|add-content|out-file|tee-object|export-(csv|clixml))$/.test(v)) at1.forEach(f => out.push(['write', f]));
+      else if (/^invoke-(webrequest|restmethod)$/.test(v)) p.to.flatMap(places).forEach(f => out.push(['write', f]));
+      else if (v === 'expand-archive') out.push(['tree', to || cwd]);
+      else if (v === 'new-item') { const dir = at1.length ? at1 : [cwd]; if (!/^(d|c|j|sym|hard)/i.test(value(p.type[0] || ''))) (p.name.length ? dir.flatMap(d => p.name.map(n => path.join(d, value(n)))) : at1).forEach(f => out.push(['write', f])); }
+      else if (v === 'rename-item') from.forEach(f => { const n = raw && !/^\$|\u0003/.test(value(raw)) ? path.join(path.dirname(f), path.basename(value(raw))) : f; out.push(['delete', f, n], ['write', n, [f]]); });
+      else if (v === 'move-item') moves(from, to || cwd, back(raw));
+      else if (v === 'copy-item') from.forEach(f => out.push([/ r/.test(p.on) || !at1.length || /[*?]/.test(f) ? 'tree' : 'write', lands(f, to || cwd, back(raw), v)]));
+      if (/-/.test(v) || /^(remove|move|copy|rename)/.test(v)) return null;
+    }
+    const args = rest.filter(x => !x.startsWith('-')), files = args.flatMap(places), given = files.length ? files : src || [];
+    if (/^(cd|pushd)$/.test(v)) { if (v === 'pushd') stack.push(cwd); cwd = files[0] || (args.length ? cwd : os.homedir()); } else if (v === 'popd') cwd = stack.pop() || cwd;
+    else if (v === 'find') { if (has(/^-delete$|^rm$/)) list.forEach(f => out.push(['delete', f])); return list; }
+    else if (/^(rm|rmdir|unlink|shred|truncate|del|erase|rd)$/.test(v)) given.forEach(f => out.push(['delete', f]));
+    else if (/^(mv|move|ren)$/.test(v)) { if (files.length > 1) moves(files.slice(0, -1), files.at(-1), back(args.at(-1))); else if (files.length) moves(src || files, files[0], back(args.at(-1))); }
+    else if (/^(cp|copy|rsync|install)$/.test(v) && files.length > 1) args.slice(0, -1).forEach(f => out.push([v === 'rsync' || has(/^-(\w*r\w*|a)$|^--(recursive|archive)$/i) || /[*?]/.test(back(f)) ? 'tree' : 'write', lands(back(f), files.at(-1), back(args.at(-1)), v)]));
+    else if (/^(robocopy|xcopy)$/.test(v) && files[1]) out.push(['tree', files[1]]);
+    else if (/^(tee|touch)$/.test(v)) files.forEach(f => out.push(['write', f]));
+    else if (/^(curl|wget)$/.test(v)) { const i = rest.findIndex(x => (v === 'curl' ? /^(-\w*o|--output)$/ : /^(-\w*O|--output-document)$/).test(x)); if (i >= 0 && rest[i + 1]) places(rest[i + 1]).forEach(f => out.push(['write', f])); }
     else if (/^(sed|perl)$/.test(v) && has(/^-\w*i/)) { // the pattern is not a file: it is the word after -e, or for sed without -e the first word
       const E = /^-\w*[ef]$|^--(expression|file)$/; let skip = false, first = v === 'sed' && !has(E);
-      for (const x of rest) { if (!x || !back(x)) continue; if (skip) { skip = false; continue; } if (E.test(x)) { skip = true; continue; } if (x.startsWith('-')) continue; if (first) { first = false; continue; } out.push(['write', full(x)]); }
+      for (const x of rest) { if (!back(x)) continue; if (skip) { skip = false; continue; } if (E.test(x)) { skip = true; continue; } if (x.startsWith('-')) continue; if (first) { first = false; continue; } places(x).forEach(f => out.push(['write', f])); }
     }
     else if (v === 'git' && (args[0] === 'clean' || (args[0] === 'reset' && has(/^--hard$/)) || args[0] === 'stash')) out.push(['delete', cwd]);
-    else if (/^(python3?|node|perl|ruby)$/.test(v) && has(/^-(c|e)$/)) { const s = back(rest.join(' ')); if (/write|unlink|remove|rename|rmtree|\brm\b|,\s*["'][wa]/.test(s)) for (const m of s.matchAll(/["'`]([\w./-]+)["'`]/g)) if (/\//.test(m[1])) out.push(['guess', full(m[1])]); }
+    else if (/^(python3?|py|node|perl|ruby)$/.test(v) && has(/^-(c|e)$/)) { const s = back(rest.join(' ')); if (/write|unlink|remove|rename|rmtree|\brm\b|,\s*["'][wa]/.test(s)) for (const m of s.matchAll(/["'`]([\w./-]+)["'`]/g)) if (/\//.test(m[1])) out.push(['guess', place(cwd, m[1])]); }
+    return null;
   }
-  return out;
+  // First everything in quotes becomes one sign, and comments go. Then what stands in brackets, from the inside out
+  cmd = cmd.replace(/[\u0001-\u0004]/g, ' '); let text = ps ? cmd.replace(/@(["'])[ \t]*\r?\n([\s\S]*?)\r?\n\1@/g, (_, q, s) => keep(s)).replace(/<#[\s\S]*?#>/g, '').replace(/`\r?\n/g, ' ') : cmd.replace(/<<-?\s*['"]?(\w+)['"]?([^\n]*)\n[\s\S]*?\n\s*\1\b/g, '$2').replace(/\\\r?\n/g, ' ');
+  text = text.replace(ps ? /(^|\s)#[^\n]*|"((?:`[\s\S]|""|[^"`])*)"|'((?:''|[^'])*)'/g : /(^|\s)#[^\n]*|"((?:\\[\s\S]|[^"\\])*)"|'([^']*)'/g, (all, c, a, b) => c !== undefined ? c : keep(a === undefined ? ps ? b.replace(/''/g, "'") : b : ps ? a.replace(/`(.)/g, '$1') : a.replace(/\\(["\\$`])/g, '$1')));
+  text = text.replace(/[ \t]{2,}/g, ' ').replace(/\$\{(\w+)\}/g, '$$$1').replace(/\$\(\s*(?:pwd|get-location|\$pwd(?:\.path)?)\s*\)/gi, '$$PWD').replace(/\bjoin-path\s+(?:-path\s+)?([^\s()|;,]+)\s+(?:-childpath\s+)?([^\s()|;,]+)/gi, (_, a, b) => keep(`${back(a)}/${back(b)}`)).replace(/(?<![\w\]\u0004])\$?\(\s*(\u0001\d+\u0002)\s*\)/g, '$1');
+  for (let n = 0, was; n < 300 && was !== text; n++) { was = text; text = text.replace(/\(([^(){}]*)\)/g, (_, t) => `\u0003${groups.push({ text: t, round: true }) - 1}\u0004`).replace(ps ? /\{([^(){}]*)\}/g : /(?<=^|\s)\{(?=\s)([^(){}]*)\}/g, (_, t) => `\u0003${groups.push({ text: t }) - 1}\u0004`); }
+  run(text); return out;
 }
 function refuse(how, file, to) {
   const rel = f => path.relative(real(ROOT), real(f)).split(path.sep).join('/').toLowerCase(), star = path.basename(file), guess = how === 'guess'; let f = rel(/[*?]/.test(star) ? path.dirname(file) : file); if (guess) how = 'write';
@@ -901,10 +974,10 @@ const EVERYONE = /^(everyone|everybody|all|all of them|me|myself|only me|just me
 const TAIL = /[\s,;.!]*\b(?:(?:and|then|so)\s+)*(?:please|pls|now|today|asap|thanks|thank you|thx|(?:(?:can|could|will|would) you\s+)?(?:send|mail|e-?mail|share|give|forward|bring|get|hand)\s+(?:it|this|that|him|her|them|the\s+(?:zip|file))\b.*)$/is, FRIEND = /\b(?:[Mm]y|[Oo]ur|[Tt]he)\s+(?:(?:good|best|dear|old|new)\s+)?(?:friend|colleague|co-?worker|boss|client|customer|neighbou?r|partner|team ?mate|brother|sister|cousin|husband|wife|designer|developer|printer)\s+(?=\p{Lu})/gu;
 const onlyNames = x => { let a = x, b; do { b = a; a = b.replace(TAIL, '').trim(); } while (a !== b); return a.replace(FRIEND, ''); }; // "Ravi please and send it to him" is Ravi, "my friend Ravi" too
 const ODD = /(^|\s)(send|mail|e-?mail|make|pack|zip|lock|open|share|give|tell|ask|call|needs?|wants?|use|put|get|let|show|check|does|is|are|was|has|have|can|could|would|should|must|or|but|not|yes|also|only|just|please|pls|thanks|thank|then|now|later|soon|today|tomorrow|asap|he|she|they|him|her|them|you|me|we|us|who|so|if|when|because|for|by|via|files?|folder|project|copy|everything|nobody|else|safely|quickly|locked|friend|colleague)(\s|$)/i; // a word that is hardly ever a part of a name: the person is asked
-function shareLine(kind, x) { // the end of the line, after the kind: "for Ravi and Lena, with my changes". Null: these are other words
-  let who = x.replace(/[\s,.;:!)]+$/, '').replace(/^[\s,.;:)-]+/, ''); const changes = /\bwith my changes\b/i.test(who); who = onlyNames(who.replace(/[\s,]*(and\s+)?\bwith my changes\b[\s,]*/i, '').replace(/^(please|now)\b[\s,]*/i, ''));
+function shareLine(kind, x) { // the end of the line, after the kind: "for Ravi and Lena, with my changes", "with .gcc". Null: these are other words
+  const { along, rest } = S().withDots(x); let who = rest.replace(/[\s,.;:!)]+$/, '').replace(/^[\s,.;:)-]+/, ''); const changes = /\bwith my changes\b/i.test(who); who = onlyNames(who.replace(/[\s,]*(and\s+)?\bwith my changes\b[\s,]*/i, '').replace(/^(please|now)\b[\s,]*/i, ''));
   const said = who.match(/^(?:only\s+|just\s+)?for\s+(.+)$/i), names = said ? said[1] : who; if (names && !EVERYONE.test(names) && !nameish(names) && !(said && kind && splitNames(names).length > 1)) return null; if (!kind && names && !said) return null;
-  return { kind: { 1: 'public', 2: 'invited', 3: 'private' }[kind] || kind.toLowerCase(), names, changes };
+  return { kind: { 1: 'public', 2: 'invited', 3: 'private' }[kind] || kind.toLowerCase(), names, changes, along };
 }
 const BACKUP = /^\W*(?:(?:please|ok(?:ay)?|now|yes|(?:can|could) you|i want to|i want|i'?d like(?: to)?|let'?s)\W+)*(?:(?:make|create|do|save|take|pack)\s+(?:me\s+)?(?:(?:an?|my|another|the)\s+)?(?:new\s+)?back[ -]?up|(?:an?\s+)?back[ -]?up)(?:\s+(?:copy|zip))?(?:\s+(?:of|for))?(?:\s+(?:my|the|this|our|whole|project|folder|work|everything|all|it|me|myself))*(?:\W+(?:now|please|for me|for myself|today|thanks|thank you))*\W*$/i; // "make a backup", "back up my project"
 function packLine(said) { if (BACKUP.test(said)) return { kind: 'public', names: 'me', changes: false }; // "pack my project", "pack my project, private, for Ravi", "please pack this folder as a public zip"
@@ -912,7 +985,7 @@ function packLine(said) { if (BACKUP.test(said)) return { kind: 'public', names:
   const k = m[1].match(new RegExp(`^[\\s,.:;-]*(?:as\\s+)?(?:an?\\s+)?(?:(?:kind|type|number|option)\\s+)?${KIND}(?:ly)?\\b(?:\\s+(?:zip|copy|kind|version))?(.*)$`, 'is')); return shareLine(k ? k[1] : '', k ? k[2] : m[1]);
 }
 const answerLine = said => { const m = said.match(new RegExp(`^\\W*(?:(?:please|ok(?:ay)?|i|want|take|choose|would|like|number|kind|type|option|it'?s|it|is|make|the)\\s+)*${KIND}\\b(?:\\s+(?:zip|copy|kind|please|one))?(.*)$`, 'is')); return m && m[2].length < 400 ? shareLine(m[1], m[2]) : null; }; // "3, for Ravi", "private", "2, Ravi and Lena"
-const typedLine = l => `pack my project${l.kind ? `, ${l.kind}` : ''}${l.names ? `, for ${l.names}` : ''}${l.changes ? ', with my changes' : ''}`;
+const typedLine = l => `pack my project${l.kind ? `, ${l.kind}` : ''}${l.names ? `, for ${l.names}` : ''}${l.changes ? ', with my changes' : ''}${l.along && l.along.length ? `, with ${l.along.join(' and ')}` : ''}`;
 const YES1 = /^\W*(yes|yep|yeah|ja|oui|si|sí|sim|(?:it |that |all )?looks (?:good|right|fine|ok(?:ay)?)|ok(ay)?|all right|alright|right|correct|sure|fine|go ahead|do it|pack it|make it|checked|that is right|it is right|that'?s right|the same number|same number)(\W+(yes|go|looks (?:good|right|fine)|ok(ay)?|please|thanks|thank you|all right|correct|go ahead|do it|pack it|make it|checked|it is|the number is right|same number|the same number))*\W*$/i, NO1 = /^\W*(no|nope|nein|non|nee|cancel|stop|never ?mind|not now|leave it|forget it|no thanks)(\W+(thanks|thank you|cancel|stop|not now))*\W*$/i;
 const NOT_A_NAME = /^(why|what|who|how|where|when|which|wait|help|later|hello|hi|hey|thanks|hm+|sorry|nobody|nothing|none|no one|maybe|idk)$/i;
 const NO_TERMS = '\n- You do not have to agree to anything for this, and you do not have to start a project. The page with the terms matters only when you want to work in this folder.';
@@ -984,12 +1057,12 @@ function share(said, who, id, cur) { // null: this message is about something el
     else if (hit.length && !yes && !late && json('shown.json')[key] !== dirs) { const two = names1.join(' and '), pieces = list(WORK).filter(n => !n.startsWith('.')); next({ t: 'whole', l, two, dir: hit[0].dir, line: typedLine(l) }); // the line is easily typed in the wrong one of two folders
       return { text: `Nothing was done yet. You have made a part for ${two}, and this folder here is the whole project. What should ${two} get?\n- Only the part? Open this folder in your AI app: ${hit.map(p => p.dir).join(', or ')}\n  It is next to this one. Type there: ${typedLine({ ...l, names: two })}\n- The whole project${pieces.length ? `, with ${some(pieces, 5)}` : ''} and all notes? Then type here: the whole project`, line: `Should ${two} get only the part, or the whole project? What to do for each is shown above.` }; }
     tidy(cur, false, true); const base = path.basename(ROOT).replace(SUFFIX, ''), title = (read(at(MINE, 'PROJECT.md')).match(/^#\s*(.+?)\s*$/m) || [])[1] || '', line = typedLine(l);
-    const r = S().pack({ root: ROOT, kind: line, by, project: BLANK.test(base) && title && !title.includes('{{') ? title : base, template: version(), secrets: look().keys, yes, late, more: mainBoxes(), parts: parts.map(p => p.dir), mind: [...(passed() ? [`This is not the newest folder of this project. ${passed()}`] : []), ...(read(at('PART.md')).includes('{{') ? ['PART.md still has blanks. It is the first page that the other person reads. Ask your AI app to fill it in first.'] : [])] }); list1(r);
+    const r = S().pack({ root: ROOT, kind: line, by, project: BLANK.test(base) && title && !title.includes('{{') ? title : base, template: version(), secrets: look().keys, yes, late, more: mainBoxes(), parts: parts.map(p => p.dir), mind: [...(waitingNotes().length ? [`Not in it: ${stillWaits(waitingNotes())}. Another program held the file. Close that program and type any message, then they go in.`] : []), ...(passed() && !tookIt(l.names || '') ? [`This is not the newest folder of this project. ${passed()}`] : []), ...(read(at('PART.md')).includes('{{') ? ['PART.md still has blanks. It is the first page that the other person reads. Ask your AI app to fill it in first.'] : [])] }); list1(r);
     if (r.zip) { const kind = r.names.length ? l.kind[0].toUpperCase() + l.kind.slice(1) : l.names ? 'backup' : 'Public', what = kind === 'backup' ? 'backup zip' : `${kind} zip`; if (cur) write(cur, addTo(load(cur), 'Notes', script(`Packed: ${/^I/.test(what) ? 'an' : 'a'} ${what}${r.names.length ? ` for ${r.names.join(' and ')}` : ''}`)));
       return { ok: true, zip: r.zip, text: r.text + beside('zip file'), line: `The ${what} is ready. Where it is, and what to do with it, is shown above.`, changed: !!r.note, line1: line }; }
     if (r.list) { next({ t: 'yes', l, line, code: r.list, call: r.check.length > 0 }); return { text: r.no, ai: AS_YOU + (late ? 'Was the yes an answer to a question of your own, and not about the zip? Then do that too, and say that no zip was made.' : ''), line: `No zip was made yet. ${late ? 'Other messages came between the list and the yes, so the list is shown above once more.' : 'What would go in is shown above.'}${r.tells.length ? ' Something in it looks like the folder owner-only: read that first.' : ''} Is it all right? Then type: yes`, line1: line, changed: !!r.note }; }
-    if (r.whom) { next({ t: 'who', kind: r.whom, changes: l.changes }); return { text: r.no, line: 'No zip was made yet. For whom is it? The names, or what to type, are shown above.' }; }
-    if (r.no === S().QUESTION) { next({ t: 'kind', names: l.names, changes: l.changes }); return { text: r.no, line: 'For whom is the zip? The three kinds are shown above. Type the number, for example: 1' }; }
+    if (r.whom) { next({ t: 'who', kind: r.whom, changes: l.changes, along: l.along }); return { text: r.no, line: 'No zip was made yet. For whom is it? The names, or what to type, are shown above.' }; }
+    if (r.no === S().QUESTION) { next({ t: 'kind', names: l.names, changes: l.changes, along: l.along }); return { text: r.no, line: 'For whom is the zip? The three kinds are shown above. Type the number, for example: 1' }; }
     return { text: r.no, line: r.missing ? `No zip was made yet: a padlock file is still missing. The message to send is shown above.` : 'No zip was made yet. Why, and what to do now, is shown above.', changed: !!r.note };
   };
   try {
@@ -1000,8 +1073,8 @@ function share(said, who, id, cur) { // null: this message is about something el
     if (whole.t && (!whole.late && YES1.test(said) || ONLY_PART.test(said))) { next({ ...whole, late: false, n: 0 }); return { text: `${ONLY_PART.test(said) ? 'Then the zip is made in the folder of the part, not here.' : 'A yes is not clear here, because there are two folders.'}\n- Only the part? Open this folder in your AI app: ${whole.dir}\n  It is next to this one. Type there: ${typedLine({ ...whole.l, names: whole.two })}\n- The whole project, with all notes? Then type here: the whole project`, line: 'Nothing was done yet. What to do for each is shown above.' }; }
     if (wait.t === 'out' && YES1.test(said)) return takeOut(wait.words, who, cur, true);
     const m = memberLine(said); if (m) return members(m); let l = packLine(said);
-    if (!l && wait.t === 'kind') { l = answerLine(said); if (l && !l.names) l.names = wait.names || ''; if (l) l.changes = l.changes || !!wait.changes; }
-    if (!l && wait.t === 'who') { const x = onlyNames(said.replace(/^\W*(?:(?:it is|it's|only|just)\s+)*(?:for\s+)?/i, '').replace(/[\s.!]+$/, '')); if (EVERYONE.test(x) || nameish(x) && !NOT_A_NAME.test(x) && !YES1.test(x) && !NO1.test(x) && splitNames(x).every(n => !/\s/.test(n) || /^\p{Lu}/u.test(n))) l = { kind: wait.kind, names: x, changes: !!wait.changes }; }
+    if (!l && wait.t === 'kind') { l = answerLine(said); if (l && !l.names) l.names = wait.names || ''; if (l) { l.changes = l.changes || !!wait.changes; l.along = l.along.length ? l.along : wait.along; } }
+    if (!l && wait.t === 'who') { const x = onlyNames(said.replace(/^\W*(?:(?:it is|it's|only|just)\s+)*(?:for\s+)?/i, '').replace(/[\s.!]+$/, '')); if (EVERYONE.test(x) || nameish(x) && !NOT_A_NAME.test(x) && !YES1.test(x) && !NO1.test(x) && splitNames(x).every(n => !/\s/.test(n) || /^\p{Lu}/u.test(n))) l = { kind: wait.kind, names: x, changes: !!wait.changes, along: wait.along }; }
     if (!l && wait.t === 'yes' && YES1.test(said)) return pack(wait.l, true, wait.code);
     if (!l && wait.t === 'names' && YES1.test(said)) return wait.m ? members(wait.m, undefined, true) : pack(wait.l, true);
     if (!l && wait.t === 'lock' && /^\W*(replace|both)\b.{0,20}$/i.test(said)) return members({ do: 'add', name: wait.name }, /both/i.test(said) ? 'both' : 'replace');
@@ -1025,7 +1098,7 @@ function upgrade(arg) {
   if (!isTemplate()) return { no: 'Run this in a blank copy of the new template, a folder that still has the name the template came with. It makes a new folder next to the old one.' };
   if (!arg || !has('automation/helper.cjs') || !has('TEMPLATE.md')) return { no: has('.template/helper.cjs') ? 'That folder already has the new layout. Nothing to do.' : `No project made with an older version of this template was found at: ${old}\nType:  upgrade FOLDER  with the full place of the old project folder, for example:  upgrade ${path.join(os.homedir(), 'Documents', 'My-Project')}` };
   if (BLANK.test(name)) return { no: 'That is a blank template, not a project. Nothing to move over.' };
-  let n = 1, to; do { to = path.join(path.dirname(old), `${name}-v2.5.2${n > 1 ? '-' + n : ''}`); n++; } while (fs.existsSync(to));
+  let n = 1, to; do { to = path.join(path.dirname(old), `${name}-v2.5.3${n > 1 ? '-' + n : ''}`); n++; } while (fs.existsSync(to));
   const part = has('PART.md'), kinds = new Map([...read(at(TPL, 'files.txt')).matchAll(/^[0-9a-f]{64}  (\w+)  (.+)$/gm)].map(m => [m[2], m[1]])), copy = (from, f) => { fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true }); fs.copyFileSync(from, path.join(to, f), fs.constants.COPYFILE_EXCL); };
   for (const f of walk()) if (!/^\.template\/state\//.test(f) && (!f.startsWith(MINE + '/') || f.endsWith('.gitkeep')) && !(part && kinds.get(f) === 'same')) copy(at(f), f); // the new template's own files
   const MAP = [[/^(PROJECT|SUMMARY)\.md$/, 'my-project/$1.md'], [/^memory\/short\/(.+)$/, 'my-project/history/sessions/$1'], [/^archive\/(?:.*\/)?memory-short\/((\d{4}-\d\d)-[^/]+\.md)$/, 'my-project/history/older/$2/$1'], [/^archive\/(.+)$/, 'my-project/history/archive/$1'], [/^memory\/medium\/(.+)$/, 'my-project/history/earlier-pages/$1'], [/^memory\/long\/(.+)$/, 'my-project/history/$1'], [/^memory\/extracts\/(.+)$/, 'my-project/history/extracts/$1'],
@@ -1050,6 +1123,30 @@ function upgrade(arg) {
 
 const given = x => x && !/^(APP|YOUR APP|APP NAME|NAME OF YOUR APP|NAME|PERSON|YOUR NAME)$/.test(x.trim()) ? x.trim() : '', REAL = 'Put the real name of your app there, like Codex or Cursor.'; // an AI sometimes types the example words
 // ---------- Commands you or the AI can run:  node .template/helper.cjs check | who | copy | save | tidy | share | pack | takeover | merge | part | upgrade
+// ---------- Notes that could not be saved, because another program held the note. They wait in .template/state/waiting.json, go in by themselves, and never leave this computer
+const waitingNotes = () => { const a = json('waiting.json').notes; return Array.isArray(a) ? a.filter(e => e && [e.id, e.at, e.text].every(x => typeof x === 'string') && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(e.at)) : []; }, keepWaiting = a => a.length ? put(at(STATE, 'waiting.json'), JSON.stringify({ notes: a.slice(-50) }) + '\n') : fs.rmSync(at(STATE, 'waiting.json'), { force: true });
+function putAside(d) { // true: the notes of this reply wait now. false: it had none
+  const l = String(d.last_assistant_message ?? d.prompt_response ?? '').split(/\r?\n/), i = l.findLastIndex(x => /^[^\p{L}\p{N}]*project notes\b/iu.test(x)); if (i < 0) return false;
+  keepWaiting([...waitingNotes(), { id: d.session_id, at: now(), text: hide(l.slice(i).join('\n')).slice(0, 20000) }]); return true;
+}
+function saveLater() { // said: lines for the person. left: what still waits
+  const a = agreement(), all = waitingNotes(), said = [], left = []; let why = ''; if (!all.length || !a || a.choice !== 'yes') return { said, left, why };
+  for (const e of all) try {
+    const name = recordOf(e.id), mark = `The notes of the reply from ${e.at} were saved later (${code(e.text).slice(0, 6)}), because another program held this file`; if (!name) continue;
+    free(name, 1000); const t = load(name); if (t.includes(mark)) continue;
+    const c = changes(); let r; clock = new Date(e.at.replace(' ', 'T')).getTime(); try { r = takeNotes(t, e.text); } finally { clock = 0; }
+    write(name, addTo(r.saved ? setTop(r.t, 'Status', 'open') : r.t, 'Notes', script(`${mark}${c.files.length && !c.first ? `. Changed by then: ${some(quiet(c.files), 40)}` : ''}`))); if (!c.first) remember(snapshot(c.map));
+    said.push(`The notes of your reply from ${e.at} are saved now.`, ...r.told);
+  } catch (x) { left.push(e); why = HELD(x) ? heldBy(x) : x.message; }
+  keepWaiting(left); if (said.length) build(); return { said, left, why };
+}
+const stillWaits = a => `the notes of ${a.length > 1 ? `${a.length} replies, the first` : 'the reply'} from ${a[0].at}`;
+const LATER1 = at(STATE, 'unsaid.txt'), tellLater = l => l.length && put(LATER1, l.map(x => `next chat\t${x}\n`).join(''), true); // saved when a chat ended, and nobody was there to read it: the next chat says it
+const tellNow = what => { const all = /^(start|prompt)$/.test(what) ? read(LATER1).split('\n').filter(Boolean) : [], mine = all.filter(x => x.startsWith('next chat\t')); if (mine.length) fs.writeFileSync(LATER1, all.filter(x => !mine.includes(x)).map(x => x + '\n').join('')); return mine.map(x => x.slice(10)); };
+function withLater(what, o, l) { // the lines about such notes, next to what the script says anyway
+  const open = /^(start|prompt)$/.test(what) && l.left.length, lines = [...new Set([...tellNow(what), ...l.said]), ...(open ? [`Not saved yet: ${stillWaits(l.left)}. ${l.why} They go in by themselves later.`] : [])]; if (!lines.length) return o;
+  const h = o.hookSpecificOutput; return { ...o, systemMessage: [...lines, o.systemMessage].filter(Boolean).join('\n'), ...(open && h && h.additionalContext ? { hookSpecificOutput: { ...h, additionalContext: `${h.additionalContext} Not in the notes yet: ${stillWaits(l.left)}. They wait in ${STATE}/waiting.json, and the script saves them by itself. Read them there if they matter now, and do not write them again.` } } : {}) };
+}
 const run = {
   check() { const r = ready(); console.log(`${r.look}\n\n${r.text}${fs.existsSync(at('PART.md')) && fs.existsSync(at(STATE)) ? '\n\nFor you, the AI: .template/state/ is only the memory of this computer, like who agreed to the terms here. "pack my project" never puts it into a zip. So delete nothing in it.' : ''}`); process.exitCode = r.ok ? 0 : 1; },
   index: build,
@@ -1103,7 +1200,7 @@ const run = {
     }
     if (/^off/.test(auto)) return console.log('Not saved: the person turned the notes off. Only after they type "notes on": save CODE on');
     const open = openList(); if (open && !open.late && !open.saved) { put(OPEN_Q, JSON.stringify({ ...open, saved: true }) + '\n'); return console.log(`Nothing was saved: the list for the zip waits for the person's answer. What was said about the zip and its list never goes into the notes, because the notes go along with it. Was something decided about the project itself before that? Save it after the zip is made, with: save ${id}`); } // the list stays open after this one, or the answer would never fit
-    lateList(); const block = process.stdin.isTTY ? '' : fs.readFileSync(0, 'utf8'), start = !block.trim() && !notesOf(load(name)).some(l => !l.includes('[script]')), swept = tidy(name, false), did = /^- [\d-]{10} [\d:]{5} Done: /m.test(load(name)), r = takeNotes(load(name), block, open), c = changes(); listed(name);
+    lateList(); free(name); const block = process.stdin.isTTY ? '' : fs.readFileSync(0, 'utf8'), start = !block.trim() && !notesOf(load(name)).some(l => !l.includes('[script]')), swept = tidy(name, false), did = /^- [\d-]{10} [\d:]{5} Done: /m.test(load(name)), r = takeNotes(load(name), block, open), c = changes(); listed(name);
     write(name, addTo(r.saved || c.files.length ? setTop(r.t, 'Status', 'open') : r.t, 'Times', `${now()} ${start ? 'started' : !r.found ? 'no notes block found' : r.saved ? `notes saved: ${r.count},` : 'nothing new'} by command${c.files.length ? '. Changed: ' + some(quiet(c.files), 40) : ''}`)); remember(snapshot(c.map));
     const tidied = [swept, tidy(name, false, true)].filter(Boolean).join(' '), inbox = waiting().filter(n => n !== '.gitkeep');
     console.log([start ? `The record ${name} is ready. Nothing to note yet.` : r.found ? `Saved in ${name}` : `No Project notes block was found, so nothing was added to ${name}`, `To add more in this chat: save ${id}\nKeep this code until the chat ends. One chat has one record, so do not use "save new" or "who" again in this chat.`, ...(!r.wrap ? ['Is the person leaving or stopping for now later on, in any words? Then save once more, with Next and the line "Wrap up: yes" in the block. A question or a task is not leaving.'] : []), ...(r.wrap ? [`The person stops for now. Run this too, and show what it prints: node .template/helper.cjs save ${id} end`] : /^- [\d-]{10} [\d:]{5} Done: /m.test(r.t) && !did ? ['Say this to the person at the end of your reply, once in this chat: Before you close this chat, type: Done. Wrap it up!'] : []), ...r.told, ...r.aloud.map(x => `Show this to the person, with the words to type as they are:\n${x}`),
@@ -1180,10 +1277,12 @@ const run = {
     if (fs.existsSync(path.join(from, 'PART.md'))) { const all1 = json('parts.json'), k = Object.keys(all1).find(x => real(x) === real(from)) || from; put(at(STATE, 'parts.json'), JSON.stringify({ ...all1, [k]: { ...all1[k], merged: now() } }, null, 1) + '\n'); }
     moved = undefined; build(); const show = (what, a) => a.length ? [`${what}:\n${a.map(f => '- ' + f).join('\n')}`] : [];
     console.log([came.length ? '' : 'No new records or filed files.', ...show('Brought in, unchanged', came), ...show('NOT brought in', no), ...show('Only in the returned folder. Read each one, then copy it by itself', fresh), ...show('Different here. Compare with the copy that was sent, as .template/OWNER.md says', differ),
-      ...show('Template files that differ. Do not merge them', template), `The same in both: ${same.length} files. Nothing here was replaced, and nothing in the returned folder was changed.`].filter(Boolean).join('\n\n'));
+      ...show('Template files that differ. Do not merge them', template), ...show('Hidden folders of other programs in the returned folder. Not brought in', together(all.filter(f => foreign(f) && !tracked(f)))), `The same in both: ${same.length} files. Nothing here was replaced, and nothing in the returned folder was changed.`].filter(Boolean).join('\n\n'));
   },
 };
 const [what, app = 'Claude Code', ...more] = process.argv.slice(2), answer = o => { process.stdout.write(JSON.stringify(o)); };
-if (run[what]) { if (/^(check|who|part|merge|takeover|tidy|upgrade)$/.test(what) || what === 'save' && (app === 'new' || more.length)) lateList(); run[what](app, ...more); }
-else if (on[what]) { try { answer(on[what](JSON.parse(fs.readFileSync(0, 'utf8') || '{}'), app)); } catch (e) { answer({ systemMessage: 'The project script had a problem, so this may not be in the notes: ' + e.message }); } }
+if (run[what]) { if (/^(check|who|part|merge|takeover|tidy|upgrade)$/.test(what) || what === 'save' && (app === 'new' || more.length)) lateList(); try { run[what](app, ...more); } catch (e) { if (!HELD(e)) throw e; console.log(`This was not finished. ${heldBy(e)} Then run the same command again.`); process.exitCode = 1; } }
+else if (on[what]) { let d = {}; try { d = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); const first = /^(start|prompt|end)$/.test(what) && saveLater(), o = on[what](d, app); if (what === 'end') tellLater([...new Set(first.said)]); answer(what === 'guard' ? o : withLater(what, o, first || saveLater())); } catch (e) {
+  let aside = null; if (HELD(e) && what === 'stop') try { aside = putAside(d); } catch {}
+  answer(aside === false ? {} : { systemMessage: !HELD(e) ? 'The project script had a problem, so this may not be in the notes: ' + e.message : `${heldBy(e)} ${aside ? 'The notes of this reply wait, and go in by themselves with your next message, or when you open this folder again.' : what === 'stop' ? 'So the notes of the last reply are not saved yet. Then type: Write your last Project notes block again' : what === 'prompt' && winds(String(d.prompt || '')) ? 'So this chat is not closed yet. Nothing was lost. Is the file free again? Then type once more:  Done. Wrap it up!' : 'So the project script could not finish this step. Nothing was deleted.'}` }); } }
 else console.log('Use: check, who, copy, save, here, tidy, share, pack, takeover, merge, part or upgrade');
