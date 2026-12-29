@@ -29,6 +29,9 @@ No file, text or code of these two works is in the template. They are named beca
 - Git Context Controller (GCC), a paper by Junde Wu, Minhao Hu, Jiayuan Zhu, Jiazhen Pan, Yuyuan Liu, Min Xu and Yueming Jin, arXiv 2508.00031: notes in layers next to the work, and an archive for the older ones. Code based on the paper is public under the MIT License at github.com/ImprintLab/git-context-controller, Copyright (c) 2025 git-context-controller contributors.
 - Nested Learning, a paper by Ali Behrouz, Meisam Razaviyayn, Peilin Zhong and Vahab Mirrokni, arXiv 2512.24695: memory kept at several speeds, here as short, medium and long notes. Inspiration only: the paper is about memory inside an AI model, not about files.
 
+## Word list
+The words in .agents/words.txt are the long word list of the Electronic Frontier Foundation, https://www.eff.org/dice, used under CC BY. The numbers in front of the words and the words with a hyphen were taken out.
+
 ## No endorsement
 The people and projects named on this page took no part in this template and do not endorse it.
 

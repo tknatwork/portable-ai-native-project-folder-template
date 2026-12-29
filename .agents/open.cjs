@@ -4,6 +4,6 @@
 var NEED = 18, have = parseInt(process.versions.node, 10);
 if (have >= NEED) process.exitCode = require('./share.cjs').cli(process.argv.slice(2));
 else {
-  console.log('This needs Node ' + NEED + ' or newer, and Node 24.7 or newer for a Private zip. This computer has Node ' + process.versions.node + '. Nothing is broken and nothing is lost. Install the current Node from nodejs.org, then quit and reopen your AI app, and try again.');
+  console.log('This needs Node ' + NEED + ' or newer. This computer has Node ' + process.versions.node + '. Nothing is broken and nothing is lost. Install the version marked LTS from nodejs.org, then quit and reopen your AI app, and try again.');
   process.exitCode = 1;
 }

@@ -1,4 +1,5 @@
 # {{PROJECT_NAME}}
+About: {{ABOUT}}
 Kind of work: {{KIND}}
 Goal: {{GOAL}}
 Done means: {{DONE}}
