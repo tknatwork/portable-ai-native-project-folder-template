@@ -1,7 +1,7 @@
 # My project: where it stands
 This page is kept up to date by the folder itself, after every reply of your AI. Do not edit it: tell your AI what should change.
 
-Nothing here yet. Open the whole folder (one level up) in your AI app and type:  hello
+Nothing here yet. Open the whole folder (one level up) in your AI app and say Hi
 
 ## What is in this folder
 Everything here is yours. The template's own parts are hidden, one level up.
@@ -17,8 +17,8 @@ Everything here is yours. The template's own parts are hidden, one level up.
 
 ## What you can do here
 - Read anything. To change something, ask your AI, so that the history stays right.
-- To stop for today, type in the chat: Done. Wrap it up!
-- To share the project, or to take it to another computer or AI app, type "pack my project".
+- To stop for today, or to finish your part, say so in the chat in your own words. The AI asks which of the two it is.
+- To share the project, or to take it to another computer or AI app, say "pack my project".
 - More help: README.md, one level up.
 
 For an AI app: this is only the content folder. The rules are in AGENTS.md, one level up. Ask the person to open that folder instead of this one.

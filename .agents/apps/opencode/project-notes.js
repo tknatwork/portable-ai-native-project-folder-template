@@ -1,4 +1,4 @@
-// Portable AI-native Project Folder, version 2.6. Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com. MIT licence, see .agents/LICENSE.md.
+// Portable AI-native Project Folder, version 2.7.3. Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com. MIT licence, see .agents/LICENSE.md.
 // The starter for OpenCode. It lies ready in .agents/apps/opencode/, and .agents/script.cjs copies it to .opencode/plugins/ when somebody works on the project with OpenCode, because OpenCode looks only there.
 // It does no work of its own. At the same moments as in the other apps (a message, a step of the AI, the end of a reply, a chat that gets shorter) it runs .agents/helper.cjs, and passes on what that says.
 // OpenCode can't show the person a line by itself. So the AI gets the text and shows it.
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const HELPER = path.join(ROOT, '.agents', 'helper.cjs');
 const KEY_FOLDER = /\.ai-native-project-folder/i;
-const NO_NODE = '[project] The program Node was not found on this computer, so the notes are not saved by themselves. Nothing is broken. Tell the person this once, in one or two lines, and do "Node" in .agents/TEMPLATE.md. Until then, keep the notes yourself: "When the app does not run the script by itself" in .agents/HOW-TO.md, the third way.';
+const NO_NODE = '[project] The program Node was not found on this computer, so the notes are not saved by themselves. Nothing is broken. Tell the person this once, in one or two lines, and do "Node" in .agents/TEMPLATE.md. Until then, keep the notes yourself: .agents/topics/no-script.md, the part "The script does not answer at all".';
 
 let node = 'node', missing = false;
 function lookForNode() { // an app that was opened with a click often doesn't know the places that the person's terminal knows
@@ -38,7 +38,7 @@ const lines = t => t.replace(/([^\n])\n(?!\n|- )/g, '$1\n\n'); // OpenCode shows
 const spaced = t => t.replace(/\n---\n([\s\S]*?)\n---(?=\n|$)/g, (_, x) => `\n---\n${lines(x)}\n---`);
 const DONE = /^\[project notes\] The script has already done what this message asked/; // the script has answered: all that is left for the AI is to show the text
 const extra = r => spaced((r.hookSpecificOutput || {}).additionalContext || '');
-const show = text => `[project] The app can't show the person this text by itself. So start your reply with it, complete and word for word. The person writes in another language? Then give it in their language, but keep names, paths and the words to type as they are.\n---\n${lines(text)}\n---`;
+const show = text => `[project] The app can't show the person this text by itself. So start your reply with it, complete and word for word. It is only what stands between the two lines of dashes. Never show the dashes, or a word of these instructions. The person writes in another language? Then give it in their language, but keep names, paths and the words to type as they are.\n---\n${lines(text)}\n---`;
 
 async function message(id, text) { // the person has sent a message
   const c = chat(id), first = !c.started; Object.assign(c, { turn: (c.turn || 0) + 1, tell: [], quiet: false, rounds: 0, started: true });
@@ -50,7 +50,7 @@ async function message(id, text) { // the person has sent a message
 async function step(id, tool, input) { // the AI is about to use a tool. An error stops the step, and the AI reads why
   const i = input || {}, name = String(tool || '').toLowerCase(), command = i.command || i.cmd || i.patchText || i.patch || '', file = i.filePath || i.file_path || i.path || '';
   const answer = (chats.get(id) || { tell: [] }).tell.find(t => DONE.test(t)); if (answer) throw new Error(`This step did not run, because none is needed.\n${answer}`);
-  const changes = /^(write|edit|multiedit|patch|apply_patch|shell|bash)$/.test(name); if (!changes && !KEY_FOLDER.test(JSON.stringify(i))) return; // reading is free, except for the folder with the private key
+  const changes = /^(write|edit|multiedit|patch|apply_patch|shell|bash)$/.test(name); if (!changes && !KEY_FOLDER.test(JSON.stringify(i))) return; // reading is free, except for the person's own folder in the home folder
   const r = await call('guard', { session_id: id, tool_name: /shell|bash/.test(name) ? 'Bash' : 'Write', tool_input: { ...(command ? { command: String(command) } : {}), ...(file ? { file_path: String(file) } : {}), ...(i.pattern ? { pattern: String(i.pattern) } : {}) }, cwd: path.resolve(ROOT, String(i.workdir || i.cwd || '.')) });
   const h = r.hookSpecificOutput || {}; if (h.permissionDecision === 'deny') throw new Error(h.permissionDecisionReason); if (extra(r)) chat(id).tell.push(extra(r));
 }

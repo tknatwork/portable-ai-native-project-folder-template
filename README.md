@@ -8,52 +8,45 @@ One folder for one project. Your AI app works in it and keeps short notes there.
 
 **You need:** a Mac, Windows or Linux computer, and an AI app that can open a folder, such as Claude or ChatGPT. No coding. Some parts use Node, a free program: if it is missing, your AI offers to install it.
 
-**Tried with drafts of this version:** the Claude app and OpenCode on a Mac, and Claude Code on one Windows 11 computer. Not tried with it: ChatGPT, Antigravity, Cursor, Hermes.
+**Tried so far:** version 2.7 on one Mac in the Claude app (under Code), Claude Code, OpenCode, Codex and Antigravity, and on one Windows 11 computer in the terminal programs of Claude Code and OpenCode, there with a script in place of the AI.
 
-## Start in three steps
+## Start
 
-1. **Unpack the zip.** Give the folder your project's name, and keep it in a fixed place, for example in Documents.
+1. **Unpack the zip**, and keep the folder in a fixed place, for example in Documents.
 2. **Open the folder in your AI app.** Do not upload it to a chat: the AI cannot save in it there.
-   - Claude app: click Code at the top, choose Local, click the folder button beside it, then "Open folder".
+   - Claude app: click Code at the top (not Chat or Cowork), choose Local, click the folder button beside it, then "Open folder".
    - ChatGPT app: File, New Project, then add the folder.
    - OpenCode app: Add project, then choose the folder.
    - [Other apps](https://github.com/tknatwork/portable-ai-native-project-folder-template/wiki/Which-AI-app)
-3. **Type: hello.** The app may first ask if you trust the folder. Then read the short terms, type the line that you are shown, and answer three quick questions.
+3. **Say: Hi.** The app may first ask if you trust the folder.
+4. **Tell it in your own words** what the project is, who you are and who works with you. You check the list, say yes, and then: OK, I understand
 
-**When does what start?**
-
-- **Your project:** right after you type that line. If you did not rename the folder, you get a new one with your project's name. Open that one.
-- **The notes:** with your next message, then after each reply.
-- **The look back:** about every 15 minutes. Your AI adds what the notes miss, so a long chat keeps its early points.
+Your project gets its own folder next to this one. This one stays blank, for your next project. There, Hi and the project are enough.
 
 ## Every day
 
-1. Open the same folder, start a new chat and type: hello
-2. Work as usual.
-3. Before you close the chat, type: Done. Wrap it up! It asks if you want to share the project. If not, just close the chat.
+1. Open your project's folder and say: Hi. You hear where you stopped.
+2. Work as usual. The notes save themselves after each reply.
+3. Stopping? Say so in your own words. Your AI asks if you are finishing, or just taking a break.
 
-## More things to type
+## Pass it on
 
-- **pack my project** makes a copy to share.
-- **make a backup** makes a zip of everything, only for you.
-- **hand over to NAME** makes a full copy for the person who goes on.
-- **review notes** shows the notes, so that you can check them.
-- **notes off** and **notes on** pause and restart the notes.
+1. Say that you are finishing. Your AI asks who goes on, and who may open it:
+   - **Public:** anyone who gets it.
+   - **Invited:** people you name. It asks for the name. A friendly check, not a lock.
+   - **Private:** only the right person, with a password that you send separately. No expert has checked this lock yet, so do not use it for real secrets.
+2. Read the summary, and say: Looks fine to me
+3. Send the zip yourself, with the message that you get.
 
-## Share it
+**You got such a zip?** Unpack it, open the folder in your AI app and say: Hi. You hear who it is from. What you got stays as it is, as a backup, and you work in a copy of your own.
 
-Type: pack my project. Choose who can open it:
+## More things to say
 
-- **Public:** anyone. You get one zip, or an open folder that you share as it is.
-- **Invited:** people who type a name from your list. A reminder, not a lock.
-- **Private:** only the computers of the people you choose. No security expert has checked this lock yet, so do not use it for real secrets.
-
-You see what goes in, and only your yes makes the zip. You send it yourself.
-
-**You got such a zip?**
-
-1. Unpack it, open the folder in your AI app and type: hello
-2. Your AI makes your own copy of the project, in a new folder. Open that one and go on there.
+- **tell me more**: the small print, one topic at a time.
+- **don't write down …**: keeps something out of the notes.
+- **notes off** and **notes on**: pause and restart the notes.
+- **review notes**: shows the notes, so that you can check them.
+- **make a backup**: a zip of everything, only for you.
 
 ## Good to know
 
@@ -71,7 +64,8 @@ You see what goes in, and only your yes makes the zip. You send it yourself.
 
 ## Something is wrong?
 
-- No terms after "hello"? Open the folder that directly contains this page, not the one around it. Still none? Type: Read AGENTS.md first
+- Nothing about the folder after "Hi"? Open the folder that directly contains this page, not the one around it. Still nothing? Say: Read AGENTS.md first
+- Antigravity says that a project with this name already exists? Give the new blank folder a longer name, such as: portable-ai-native-project-folder 2
 - Anything else: ask your AI, or see [Questions and fixes](https://github.com/tknatwork/portable-ai-native-project-folder-template/wiki/Questions-and-fixes). Without internet: .agents/MANUAL.md
 - Found a mistake in the template? [Report a problem](https://github.com/tknatwork/portable-ai-native-project-folder-template/wiki/Report-a-problem). That page is public, so leave out private details.
 
