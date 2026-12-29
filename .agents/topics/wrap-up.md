@@ -27,5 +27,5 @@ The project is wrapped up, and the notes and their check are off. Something new 
 - The last notes are written after your reply. The script asks you to commit once more, in a cloud session with a push. Until then, don't say that everything is saved.
 
 ## Two people on one computer or a shared disk
-"hand over to NAME" works there too, without a zip. The script makes a full copy next to this folder, for NAME. This folder stays as it is, and PASSED-ON.md in it says where the work went. Something stops it? Solve what the script names, and they type "notes checked" again. Nothing is copied back into an older folder.
+"hand over to NAME" works there too, without a zip. No "[project notes]" came with it? Then pass it on with `say`: .agents/topics/no-script.md. The script makes a full copy next to this folder, for NAME. This folder stays as it is, and PASSED-ON.md in it says where the work went. Something stops it? Solve what the script names, and they type "notes checked" again. Nothing is copied back into an older folder.
 Only one team needs only its part? That is a part: .agents/OWNER.md.

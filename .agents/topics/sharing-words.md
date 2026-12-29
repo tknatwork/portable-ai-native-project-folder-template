@@ -7,7 +7,7 @@ Nobody has to know these lines. Finishing in any words leads to the same place: 
 | Looks fine to me, right after the summary | Now the zip is made. Any plain yes counts there. A yes that comes later shows the summary once more |
 | folder, right after a Public summary | An open folder next to the project instead of a zip: a clean copy to share as it is, for example on a shared drive |
 | no, right after it | No zip |
-| new zip for NAME, or: new password | The last zip once more, with what is new, after the summary. A Private one gets a new password |
+| new zip for NAME, or: new password | The last zip for NAME once more, with what is new, after the summary. A Private one gets a new password |
 | who had this project? or: show the project ID | Who passed the project on so far, and its ID, which stays the same in every zip |
 | make a backup | A plain zip for the person alone, with everything in it, also my-project/owner-only/. Not for others |
 | send it back | For a project or part that came as a zip: a zip of the same kind for the person who sent it |

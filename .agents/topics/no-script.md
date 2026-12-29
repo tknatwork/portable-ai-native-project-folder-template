@@ -15,7 +15,7 @@ Say what is the case in one line, once, and keep the notes yourself until it wor
 This is normal there. Say nothing about it, and don't ask. You run it, in the terminal:
 - `node .agents/helper.cjs who` at the start of a chat. It prints what to run next.
 - `node .agents/helper.cjs say new "MESSAGE" "NAME OF YOUR APP"` with the person's first message, word for word. It gives this chat a code, and prints what to show or to do. It is not a new chat, but the code is lost? `say new` once more.
-- `node .agents/helper.cjs say CODE "MESSAGE"` with the messages that it names: an answer to one of its questions, finishing or stopping, sharing, "Hi", "notes off" and so on. After the list "Is this right?" add your list as one more argument: "Project: … | About: … | You: … | Team: …".
+- `node .agents/helper.cjs say CODE "MESSAGE"` with the messages that it names: an answer to one of its questions, finishing or stopping, sharing, "hand over to NAME", "Hi", "notes off" and so on. After the list "Is this right?" add your list as one more argument: "Project: … | About: … | You: … | Team: …".
 - `node .agents/helper.cjs save CODE` with the Project notes block through a pipe (`say` prints the whole command), before you send a reply that decided, made, dropped or learned something. Then don't show the block.
 - The app keeps your commands inside the open folder? Then `say` tells you which one step needs the person's permission, and why.
 Never pass on words that the person did not type, and never answer for them. What the script prints says when to show it, and when to stop and wait.

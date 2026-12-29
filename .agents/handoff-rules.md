@@ -1,5 +1,5 @@
 # Handing over a piece
-Does one person take over the whole project? Then it is not this page: .agents/topics/wrap-up.md. Is it one piece for one team? Do everything below, in order.
+Does one person take over the whole project, or did the person type "hand over to NAME"? Then it is not this page: .agents/topics/wrap-up.md. Is it one piece for one team? Do everything below, in order.
 
 1. Memory
 - The person types "review notes", takes out anything private, then types "notes checked". Only if you cannot run any command, the person reads their notes in my-project/history/sessions/ and history/older/, and changes only the Status line in each to "Status: checked by NAME, DATE".
