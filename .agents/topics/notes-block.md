@@ -19,7 +19,7 @@ It goes at the very end of a reply, with nothing after it. Use only the lines yo
 Nothing worth keeping in this reply? Then the block is two lines: "Project notes", and under it "Nothing to keep".
 
 ## What each line does
-- One line for a small change. The reason too for a decision or something dropped: "because …".
+- One line for a small change. The reason too for a decision or something dropped: "because …". Also for whom to write to and whom not. Say it kindly: "because he wants no mails".
 - "Decided" is only what a person decided. Write the name, not he or she. You decided something yourself, or did not do what the person wanted? Use "Suggested", and say what they wanted. A line with another label is kept as a plain note.
 - Goal replaces what was there. Next and Not known belong to the piece named above them, and replace only that piece's. A step is done, or a question answered? Write "Next: nothing" or "Not known: nothing". A reply about two pieces? Write "Piece" twice, each with its own lines below it.
 - To correct or shorten this chat's notes, write all of them again under "Project notes, rewritten". You cannot change another chat's note. Write what is wrong with it in your own.

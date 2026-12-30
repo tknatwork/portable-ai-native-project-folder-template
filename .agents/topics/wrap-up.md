@@ -3,7 +3,7 @@ Any words count, in any language: "bye", "that's it from my side", "I'm done", "
 
 ## 1. Before the question
 - Save what is half done in its piece's output/, and call it a draft. An update still says "Status: draft"? Show it in two lines and ask for a yes.
-- This person keeps SUMMARY.md? Correct Status, Open, Next and "Last refreshed" in it, from the notes and not from memory.
+- This person keeps SUMMARY.md? Correct Status, Open, Next and "Last refreshed" in it, from the notes and not from memory. They edit PROJECT.md? Look if Goal, About and the people are still right.
 - Look back over the whole chat. The Project notes block at the end gets what was missing. Next and Not known matter most, for each open piece, because the next person starts there. So Next is about the project, never about the notes or the zip.
 
 ## 2. The question
@@ -22,7 +22,7 @@ End your reply with it, word for word in their language, just before the block: 
 The project is wrapped up, and the notes and their check are off. Something new comes in this folder later? The script gives you the words: the person decides if the notes start again. The zip that was sent does not have the new part.
 
 ## In a Git repository or a cloud session
-- There the project is not passed on as a zip next to the folder. The script shows closing lines after your reply. Don't write them yourself.
+- There the project is not passed on as a zip next to the folder. The question is the same, and the script waits for the answer. Finishing? It shows closing lines after your next reply. Don't write them yourself.
 - Someone else goes on? The person types "hand over to NAME". They read their notes once and type "notes checked", because the notes go along. The script marks the folder as the next copy: COPIED-FROM.md says where to start, and Git keeps the earlier states. You commit and push.
 - The last notes are written after your reply. The script asks you to commit once more, in a cloud session with a push. Until then, don't say that everything is saved.
 

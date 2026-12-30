@@ -30,7 +30,7 @@ PASSED-ON.md is here? Say first who has the current copy.
 
 While working
 - Edit only this person's pieces, and pieces they took over. The owner edits PROJECT.md and my-project/shared/, the lead SUMMARY.md. Nobody edits the files listed in .agents/TEMPLATE.md or the pages that the script builds: my-project/README.md, my-project/files/INDEX.md, my-project/history/pieces/.
-- A decision changes: the person's order is the yes. Search my-project/ for the old value and correct it, in the same turn, in every file they may edit. Name the places that are left under "Next".
+- A decision changes: the person's order is the yes. Search my-project/ for the old value and correct it, in the same turn, in every file they may edit. Look at Goal in PROJECT.md too: a goal for "three offices" is wrong when one leaves. Name the places that are left under "Next".
 - A question about the past, like an earlier price or a reason: look at the piece's page in my-project/history/pieces/ before you say it is not here.
 - Nothing the project needs may live only in your own memory. Others can't see it.
 - The first thing that others will see, and "Look and words" in PROJECT.md says "none yet"? Ask once for colours, font and words, with your own suggestion.

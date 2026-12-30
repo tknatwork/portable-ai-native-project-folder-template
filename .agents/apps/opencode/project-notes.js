@@ -1,4 +1,4 @@
-// Portable AI-native Project Folder, version 2.7.4. Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com. MIT licence, see .agents/LICENSE.md.
+// Portable AI-native Project Folder, version 2.7.5. Copyright (c) 2026 Tushar Kant Naik, https://tusharkantnaik.com. MIT licence, see .agents/LICENSE.md.
 // The starter for OpenCode. It lies ready in .agents/apps/opencode/, and .agents/script.cjs copies it to .opencode/plugins/ when somebody works on the project with OpenCode, because OpenCode looks only there.
 // It does no work of its own. At the same moments as in the other apps (a message, a step of the AI, the end of a reply, a chat that gets shorter) it runs .agents/helper.cjs, and passes on what that says.
 // OpenCode can't show the person a line by itself. So the AI gets the text and shows it.
