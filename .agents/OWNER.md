@@ -23,7 +23,7 @@ Merge a part back
 The person types "bring in the part from NAME" here, in the main folder. That is their yes to what NAME did in the pieces that PART.md allows. Never do it from the folder that came back: the notes about it would stay there.
 1. A zip opens in a new folder beside the sent copy, with “, back” at the end of its name. Any other return: save it there yourself. Do not copy it over the full project. Run `node .agents/helper.cjs check` in the return. Is a record not checked, and did it not come as a zip that this person packed? Send it back. First put what it decided, dropped and learned in your Project notes, with the person's name and "not merged yet". Otherwise the project cannot know it.
    - Is it checked? Run `node .agents/helper.cjs merge FOLDER` here, with the folder that came back, or only the person's name. It copies the session notes and filed files that are not here yet, unchanged, and says what it left out and why. It replaces nothing. Must a note stay out, like one that names a held-back deal? Add `--without NAME`, keep that note in my-project/owner-only/, and name it in held-back.md. The command also lists the files that are new or different, for step 2.
-   - You approve a piece whose part cannot be merged yet? Write "approved, not merged yet" and what must still change in SUMMARY.md. Copy nothing from the part.
+   - You approve a piece whose part cannot be merged yet? Write "approved, not merged yet" and what must still change under "Parts out with teams" in SUMMARY.md. Copy nothing from the part.
 2. Compare three versions of each file on that list: sent, returned, and full project now. Also look for files that were sent and did not come back.
    - New file: read it, then add it.
    - Only the team changed it: accept it if PART.md allows that change and an update mentions it. Otherwise ask: a change that no note or update mentions may come from a session nobody recorded.
@@ -36,7 +36,7 @@ The person types "bring in the part from NAME" here, in the main folder. That is
 3. Read every update added here since the part was sent. Does the returned work rely on anything that has changed? A file can merge cleanly and still be out of date.
    An update of theirs still says draft? They sent it, so ask the owner for no yes to it. Say in one line what it changes here. It says "approved by NAME"? That is NAME's yes to their own work, not the owner's yes to a price or a promise.
 4. Open every document, slide and sheet that came back, and look for speaker notes, comments and hidden sheets.
-5. Write the result as an update. The lead refreshes SUMMARY.md, and every open part gets it.
+5. Write the result as an update. SUMMARY.md follows from the notes. Correct "Parts out with teams" in it, and give it to every open part.
 
 Final handoff of a piece
 1. Merge the last return as above. The merge command brings in every note from its history/ folders, and the piece's page is built again from all of them.

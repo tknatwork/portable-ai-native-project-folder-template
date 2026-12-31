@@ -6,7 +6,7 @@ Nothing here yet. Open the whole folder (one level up) in your AI app and say Hi
 ## What is in this folder
 Everything here is yours. The template's own parts are hidden, one level up.
 - PROJECT.md: what the project is, who works on it, and its look and words.
-- SUMMARY.md: where it stands, in a few lines.
+- SUMMARY.md: the goal, where it stands, every decision with its reason, what is not finished, what is open and what comes next.
 - work/: one folder for each piece of work. The version you work on is in its output/.
 - files/: dated copies of what you approved or brought in, sorted by type. files/INDEX.md lists them and says which version is the latest. Older versions move to files/older-versions/.
 - files/inbox/: drop any file here, and tell your AI what it is. Loose files end up here too.

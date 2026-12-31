@@ -7,7 +7,7 @@
 - In your copy you can edit who the folder is for and what it is about. The script does not let these be deleted.
 
 **Someone goes on after you, on a computer that you share**
-- You say "hand over to NAME", read your notes once, and say "notes checked". The copy is a new folder next to this one, with the project's name and NAME. It holds everything in this folder, except your OK, files you left out, my-project/owner-only/held-back.md, folders like .git, and hidden folders of other programs, like .gcc.
+- You say "hand over to NAME" and read one page: what NAME gets, what is not finished, what goes out with your yes, and lines of your notes that may be private. "show all notes" shows every line. You say "Looks fine to me". Updates that still waited then count as approved by you, and the script marks your notes as checked on that page. The copy is a new folder next to this one, with the project's name and NAME. It holds everything in this folder, except your OK, files you left out, my-project/owner-only/held-back.md, folders like .git, and hidden folders of other programs, like .gcc.
 - The page COPIED-FROM.md in the copy names you, the next person, the date, the way the folder has gone so far and the next step. In this folder the script adds one line to PASSED-ON.md, so that anyone who opens it later sees where the work went.
 - The script sends nothing: you give the copy to that person yourself. The next person is asked for their own OK.
 
