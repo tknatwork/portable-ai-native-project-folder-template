@@ -1,5 +1,5 @@
 # This is part of a larger project
-For: {{person, team}}. Made by: {{owner}}, {{date}}, from SUMMARY.md of {{date}}. Template version: 2.7.5
+For: {{person, team}}. Made by: {{owner}}, {{date}}, from SUMMARY.md of {{date}}. Template version: 2.8
 Your job: {{one sentence}}
 
 Inside: {{what is here}}

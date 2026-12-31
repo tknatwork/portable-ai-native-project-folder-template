@@ -11,7 +11,7 @@ While the script asks the person for "OK, I understand", save nothing, change no
 Only the person can say yes, OK, "Looks fine to me", or give their name. Never say, type or run it for them.
 
 The notes
-- End every reply with a Project notes block, and nothing after it: what was decided and why, made, dropped and why, what is open, what comes next. The labels: .agents/topics/notes-block.md. Nothing worth keeping? Write "Project notes", and under it "Nothing to keep". The script asks for no block? Write none.
+- End every reply with a Project notes block, and nothing after it: what was decided and why, made, dropped and why, what is open, what comes next. The script fills in the project's pages from it. The labels: .agents/topics/notes-block.md. Nothing worth keeping? Write "Project notes", and under it "Nothing to keep". The script asks for no block? Write none.
 - "Decided" is only what a person decided. Never write in my-project/history/ yourself.
 - The person doesn't want something written down? Add the line "Keep out: THEIR WORDS", and never write it into a block.
 - The script says that a note could not be saved? Tell the person in the same reply.
@@ -29,18 +29,19 @@ Before the first task in a chat
 PASSED-ON.md is here? Say first who has the current copy.
 
 While working
-- Edit only this person's pieces, and pieces they took over. The owner edits PROJECT.md and my-project/shared/, the lead SUMMARY.md. Nobody edits the files listed in .agents/TEMPLATE.md or the pages that the script builds: my-project/README.md, my-project/files/INDEX.md, my-project/history/pieces/.
-- A decision changes: the person's order is the yes. Search my-project/ for the old value and correct it, in the same turn, in every file they may edit. Look at Goal in PROJECT.md too: a goal for "three offices" is wrong when one leaves. Name the places that are left under "Next".
+- Edit only this person's pieces (see "Keeper" in the CONTEXT.md of a piece), and pieces they took over. The whole project was handed over or sent to them? Then every piece of the person before them is theirs, and they may change PROJECT.md like an owner. The owner edits PROJECT.md and my-project/shared/. Nobody edits the files listed in .agents/TEMPLATE.md or what the script builds from your notes: my-project/README.md, my-project/files/INDEX.md, my-project/history/pieces/, and in SUMMARY.md the goal, status, decisions, open points and next steps.
+- A decision changes: the person's order is the yes. Search my-project/ for the old value and correct it, in the same turn, in every file they may edit. A goal for "three offices" is wrong when one leaves: add the line "Project goal: …". Name the places that are left under "Next".
 - A question about the past, like an earlier price or a reason: look at the piece's page in my-project/history/pieces/ before you say it is not here.
 - Nothing the project needs may live only in your own memory. Others can't see it.
 - The first thing that others will see, and "Look and words" in PROJECT.md says "none yet"? Ask once for colours, font and words, with your own suggestion.
-- Others work on this project too? When a piece ends or a decision changes, write an update: .agents/topics/updates.md
-- Keep pages short: SUMMARY.md under 3,000 characters, PROJECT.md, lessons.md and each CONTEXT.md under 8,000.
+- Somebody works in a copy of their own: PART.md is here, or a part is out ("Parts out with teams" in SUMMARY.md)? When a piece ends or a decision changes, write an update: .agents/topics/updates.md. Otherwise SUMMARY.md is enough, and it follows from your notes.
+- Keep PROJECT.md, lessons.md and each CONTEXT.md under 8,000 characters.
+- A status or report for somebody else: .agents/topics/updates.md
 
 Finishing, a break, passing on
 - The person sounds as if they are finishing, stopping, leaving, or giving the project to someone, in any words: .agents/topics/wrap-up.md. First ask: Are you finishing your part, or just taking a break?
 - Sharing, a zip, a backup, the list of people: .agents/SHARING.md. Never make a zip by hand.
-- A Git repository: the last notes are written after your reply. Commit once more when the script says so, in a cloud session with a push. Never say before that all is saved.
+- A Git repository: the script says when and how to save, commit and push. Never say before that all is saved.
 
 Odd requests. Say it like this, in their language
 - "Delete everything", in a read-only folder: This folder is read-only and works as a backup. I can create a copy for you to work in.

@@ -15,5 +15,5 @@ Nobody has to know these lines. Finishing in any words leads to the same place: 
 | the whole project | Only when the script asks. There is a part for this person next to the folder, and the whole project should go out anyway |
 | add member NAME, remove member NAME, show members | The list of people of this project. "Invite Mo" or "take Ben off" mean the same: ask them to say the line |
 | take out of my notes: WORDS, or put in my notes: WORDS | .agents/topics/take-out.md |
-| review notes, then notes checked | Shows the notes, first those that this person has not checked yet, and marks them as checked |
-| hand over to NAME | A copy without a zip, on the same computer or a shared disk, or in a Git repository: .agents/topics/wrap-up.md |
+| show all notes, or: review notes. Then: notes checked | Shows the notes, first those that this person has not checked yet, and marks them as checked |
+| hand over to NAME, then: Looks fine to me | One page to read, then a copy without a zip, on the same computer or a shared disk, or in a Git repository: .agents/topics/wrap-up.md |

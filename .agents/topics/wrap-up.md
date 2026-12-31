@@ -3,7 +3,7 @@ Any words count, in any language: "bye", "that's it from my side", "I'm done", "
 
 ## 1. Before the question
 - Save what is half done in its piece's output/, and call it a draft. An update still says "Status: draft"? Show it in two lines and ask for a yes.
-- This person keeps SUMMARY.md? Correct Status, Open, Next and "Last refreshed" in it, from the notes and not from memory. They edit PROJECT.md? Look if Goal, About and the people are still right.
+- SUMMARY.md follows from your block: the script fills it in. Look once if its status and goal are still right. If not, add "Project status: …" or "Project goal: …". They edit PROJECT.md? Look if About and the people are still right.
 - Look back over the whole chat. The Project notes block at the end gets what was missing. Next and Not known matter most, for each open piece, because the next person starts there. So Next is about the project, never about the notes or the zip.
 
 ## 2. The question
@@ -23,9 +23,9 @@ The project is wrapped up, and the notes and their check are off. Something new 
 
 ## In a Git repository or a cloud session
 - There the project is not passed on as a zip next to the folder. The question is the same, and the script waits for the answer. Finishing? It shows closing lines after your next reply. Don't write them yourself.
-- Someone else goes on? The person types "hand over to NAME". They read their notes once and type "notes checked", because the notes go along. The script marks the folder as the next copy: COPIED-FROM.md says where to start, and Git keeps the earlier states. You commit and push.
-- The last notes are written after your reply. The script asks you to commit once more, in a cloud session with a push. Until then, don't say that everything is saved.
+- Someone else goes on? The person types "hand over to NAME". The script shows one page: what NAME gets, what is not finished, what goes out with the yes, and lines that may be private. They say "Looks fine to me". The script marks the folder as the next copy: COPIED-FROM.md says where to start, and Git keeps the earlier states. You commit and push.
+- In a cloud session one command saves your notes and the work together, before your answer. The script names it. Elsewhere the notes are written after your reply, and the script asks you to commit once more. Until then, don't say that everything is saved.
 
 ## Two people on one computer or a shared disk
-"hand over to NAME" works there too, without a zip. No "[project notes]" came with it? Then pass it on with `say`: .agents/topics/no-script.md. The script makes a full copy next to this folder, for NAME. This folder stays as it is, and PASSED-ON.md in it says where the work went. Something stops it? Solve what the script names, and they type "notes checked" again. Nothing is copied back into an older folder.
+"hand over to NAME" works there too, without a zip. No "[project notes]" came with it? Then pass it on with `say`: .agents/topics/no-script.md. The script makes a full copy next to this folder, for NAME. This folder stays as it is, and PASSED-ON.md in it says where the work went. Something stops it? Solve what the script names, and show the page again. Nothing is copied back into an older folder.
 Only one team needs only its part? That is a part: .agents/OWNER.md.

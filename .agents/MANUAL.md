@@ -89,11 +89,12 @@ Is it not meant for you? Then ask the sender. The person before you did not wrap
 - don't write down …: keeps something out of the notes.
 - take out of my notes: WORDS, or put in my notes: WORDS.
 - notes off, notes on: pauses or restarts the notes. "notes off for good" ends them in this folder.
-- review notes, then notes checked: shows the notes, and marks them as checked.
+- show all notes, then notes checked: shows the notes, and marks them as checked.
+- why did we decide …? Your AI looks it up. Every decision has a number and its reason in my-project/SUMMARY.md. You gave no reason? You are asked once, and "skip" is fine.
 - make a backup: a zip of everything, only for you.
 - pack my project: a zip for someone, while you go on working here.
 - add member NAME, remove member NAME: the list of people.
-- hand over to NAME: a copy without a zip, for someone on the same computer or a shared disk.
+- hand over to NAME: you read one page and say "Looks fine to me". Then there is a copy without a zip, for someone on the same computer or a shared disk.
 - tidy up: the folder does it by itself too.
 
 ## What is in this folder
@@ -111,7 +112,7 @@ Is it not meant for you? Then ask the sender. The person before you did not wrap
 - Tried so far: version 2.7 on one Mac in the Claude app (under Code), Claude Code, OpenCode, Codex and Antigravity, and on one Windows 11 computer in the terminal programs of Claude Code and OpenCode, there with a script in place of the AI.
 - A local model, for example with Ollama: it runs inside one of the apps above. Small models follow the rules less well, so check my-project/history/sessions/.
 - A chat in the browser: attach AGENTS.md and the three pages at the top of my-project/. Ask for "Project notes" at the end of each answer, and save them as a text file in my-project/files/inbox/.
-- A cloud session or a container, such as Claude Code on the web: the repository itself is your project, and each new session asks who is typing. There the AI commits and pushes the notes after its reply. A zip is made next to the folder, where it may not be kept.
+- A cloud session or a container, such as Claude Code on the web: the repository itself is your project, and each new session asks who is typing. There the AI saves the notes and its work in one step, with a commit and a push. A zip is made next to the folder, where it may not be kept.
 
 ## If something looks wrong
 
